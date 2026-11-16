@@ -1,0 +1,40 @@
+{
+  "dataset_file": "data/data.txt.gz",
+  "output_dir": "results_54",
+  "sensor_scope": "all",
+  "mote_id_min": 1,
+  "mote_id_max": 54,
+  "period_start": null,
+  "period_end": null,
+  "temperature_min_c": 0.0,
+  "temperature_max_c": 50.0,
+  "preprocessing_comparison_mote_id": 2,
+  "duplicate_timestamp_method": "mean",
+  "resample_interval_seconds": 31,
+  "max_interpolation_gap_seconds": 150,
+  "segment_samples": 754,
+  "noise": { "std_dev_c": 0.5, "seed": 42 },
+  "moving_average": { "window_samples": 5, "edge_handling": "replicate" },
+  "butterworth": {
+    "order": 2,
+    "cutoff_hz": 0.003,
+    "implementation": "bilinear-transform second-order sections, forward-backward zero-phase"
+  },
+  "parameter_sweep": {
+    "enabled": true,
+    "monte_carlo_repetitions": 30,
+    "moving_average_windows_samples": [3, 5, 7, 9],
+    "butterworth_cutoffs_hz": [0.001, 0.002, 0.003, 0.005, 0.01],
+    "butterworth_orders": [2, 4],
+    "random_seed_derivation": "NumPy SeedSequence([base_seed, mote_id, trial_index])"
+  },
+  "spectral_analysis": {
+    "frequency_response_points": 2049,
+    "welch_segment_samples": 128,
+    "welch_overlap_samples": 64,
+    "welch_window": "periodic Hann",
+    "welch_detrend": "subtract segment mean"
+  },
+  "snr_definition": "10*log10(mean((reference-mean(reference))^2)/mean((estimate-reference)^2))"
+}
+
