@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-22T16:00:16Z",
+  "title": "Design System: Meja Ukur",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "#f3f8f6",
+        "tonalRamp": [
+          "#090c0b",
+          "#1f2321",
+          "#383c3a",
+          "#525655",
+          "#6e7371",
+          "#8c908e",
+          "#babfbd",
+          "#ebf0ee"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#222222",
+          "#3a3a3a",
+          "#555555",
+          "#717171",
+          "#8f8f8f",
+          "#bebebe",
+          "#eeeeee"
+        ]
+      },
+      "control-surface": {
+        "role": "neutral",
+        "displayName": "Control Tint",
+        "canonical": "#edf5f2",
+        "tonalRamp": [
+          "#070c0b",
+          "#1d2321",
+          "#363c3a",
+          "#505755",
+          "#6c7371",
+          "#8a918e",
+          "#b8c0bd",
+          "#e9f1ee"
+        ]
+      },
+      "surface-tint": {
+        "role": "neutral",
+        "displayName": "Pale Teal Surface",
+        "canonical": "#e9f4f0",
+        "tonalRamp": [
+          "#060d0b",
+          "#1c2421",
+          "#343d3a",
+          "#4e5854",
+          "#6a7471",
+          "#88928e",
+          "#b6c0bd",
+          "#e6f1ed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Dark Green Ink",
+        "canonical": "#173b36",
+        "tonalRamp": [
+          "#000f0c",
+          "#022824",
+          "#1e423d",
+          "#395d58",
+          "#557a74",
+          "#739892",
+          "#a0c7c0",
+          "#d0f8f1"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Green Ink",
+        "canonical": "#4c6963",
+        "tonalRamp": [
+          "#000f0c",
+          "#0b2722",
+          "#25413b",
+          "#3f5c56",
+          "#5b7972",
+          "#789790",
+          "#a6c6bf",
+          "#d6f7ef"
+        ]
+      },
+      "soft-ink": {
+        "role": "neutral",
+        "displayName": "Soft Green Ink",
+        "canonical": "#637d77",
+        "tonalRamp": [
+          "#000f0b",
+          "#0f2722",
+          "#28403b",
+          "#425b56",
+          "#5e7872",
+          "#7b9690",
+          "#a9c5be",
+          "#d9f6ef"
+        ]
+      },
+      "teal": {
+        "role": "primary",
+        "displayName": "Bench Teal",
+        "canonical": "#126e63",
+        "tonalRamp": [
+          "#000f0c",
+          "#002823",
+          "#00453d",
+          "#006359",
+          "#2d8176",
+          "#4fa093",
+          "#7fcfc2",
+          "#b8fff2"
+        ]
+      },
+      "teal-deep": {
+        "role": "primary",
+        "displayName": "Deep Bench Teal",
+        "canonical": "#0c514a",
+        "tonalRamp": [
+          "#000f0c",
+          "#002824",
+          "#00453e",
+          "#22615a",
+          "#417e76",
+          "#5f9c94",
+          "#8eccc3",
+          "#befdf4"
+        ]
+      },
+      "teal-pale": {
+        "role": "primary",
+        "displayName": "Pale Bench Teal",
+        "canonical": "#dcefe9",
+        "tonalRamp": [
+          "#030e0b",
+          "#162521",
+          "#2f3e3a",
+          "#495954",
+          "#657671",
+          "#82948e",
+          "#b0c3bd",
+          "#e0f4ee"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Measurement Amber",
+        "canonical": "#a4591e",
+        "tonalRamp": [
+          "#170600",
+          "#381700",
+          "#5c2b00",
+          "#834000",
+          "#a65b21",
+          "#c77942",
+          "#faa871",
+          "#ffeadd"
+        ]
+      },
+      "amber-pale": {
+        "role": "secondary",
+        "displayName": "Pale Measurement Amber",
+        "canonical": "#f8ecdd",
+        "tonalRamp": [
+          "#110902",
+          "#292015",
+          "#42392d",
+          "#5d5447",
+          "#7a7063",
+          "#988d80",
+          "#c7bcad",
+          "#f8ecdd"
+        ]
+      },
+      "blue": {
+        "role": "tertiary",
+        "displayName": "Filter Blue",
+        "canonical": "#4d6095",
+        "tonalRamp": [
+          "#02032f",
+          "#101c4b",
+          "#273768",
+          "#405286",
+          "#5b6fa5",
+          "#788dc6",
+          "#a5bcf7",
+          "#e8eeff"
+        ]
+      },
+      "signal-reference": {
+        "role": "primary",
+        "displayName": "Reference Signal Teal",
+        "canonical": "#166e63",
+        "tonalRamp": [
+          "#000f0c",
+          "#002823",
+          "#00453d",
+          "#006359",
+          "#2f8175",
+          "#509f93",
+          "#80cfc2",
+          "#b9fff2"
+        ]
+      },
+      "signal-noisy": {
+        "role": "secondary",
+        "displayName": "Noisy Signal Amber",
+        "canonical": "#c77729",
+        "tonalRamp": [
+          "#160700",
+          "#351a00",
+          "#592e00",
+          "#7e4400",
+          "#a75c00",
+          "#c9792c",
+          "#fca85f",
+          "#ffeada"
+        ]
+      },
+      "signal-average": {
+        "role": "tertiary",
+        "displayName": "Moving Average Green-Teal",
+        "canonical": "#258e83",
+        "tonalRamp": [
+          "#000f0c",
+          "#002824",
+          "#00453e",
+          "#00635b",
+          "#128378",
+          "#3ea296",
+          "#71d2c5",
+          "#b7fff4"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Green-Gray Rule",
+        "canonical": "#c6d7d2",
+        "tonalRamp": [
+          "#030e0b",
+          "#182521",
+          "#303e3a",
+          "#4a5955",
+          "#667571",
+          "#83938f",
+          "#b1c2bd",
+          "#e2f3ee"
+        ]
+      },
+      "rule-light": {
+        "role": "neutral",
+        "displayName": "Pale Green-Gray Rule",
+        "canonical": "#e1eae7",
+        "tonalRamp": [
+          "#070d0b",
+          "#1d2321",
+          "#353c3a",
+          "#505755",
+          "#6c7471",
+          "#89918f",
+          "#b7c0bd",
+          "#e8f1ee"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Error Red",
+        "canonical": "#a43c39",
+        "tonalRamp": [
+          "#1f0001",
+          "#470005",
+          "#72040f",
+          "#932c2b",
+          "#b44b46",
+          "#d66963",
+          "#ffa098",
+          "#ffe9e6"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success Green",
+        "canonical": "#17684f",
+        "tonalRamp": [
+          "#000f09",
+          "#00291d",
+          "#004633",
+          "#11644b",
+          "#368267",
+          "#56a084",
+          "#85d0b2",
+          "#bfffe5"
+        ]
+      },
+      "focus-ring": {
+        "role": "interaction",
+        "displayName": "Focus Amber",
+        "canonical": "#d58030",
+        "tonalRamp": [
+          "#160700",
+          "#361900",
+          "#592e00",
+          "#7f4400",
+          "#a75b00",
+          "#cc7725",
+          "#ffa65a",
+          "#ffeada"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Opening dashboard statement."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings and workbench title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanations and longer instructional copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Navigation, compact values, and field labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sign-in-panel",
+        "value": "0 12px 30px rgba(30,73,63,.08)",
+        "purpose": "Subtle lift for the centered sign-in panel only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "rail-trace",
+        "value": "0.9s cubic-bezier(.16,1,.3,1)",
+        "purpose": "One-time trace along the connected sample rail."
+      },
+      {
+        "name": "state-transition",
+        "value": "0.18s ease",
+        "purpose": "Button color, border, and 1px hover-lift response."
+      },
+      {
+        "name": "navigation-underline",
+        "value": "0.2s ease",
+        "purpose": "Teal underline reveal on navigation hover."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce; animation and transition duration .01ms; smooth scrolling off",
+        "purpose": "Honor the system reduced-motion setting across the surface."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1080px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "narrow-mobile",
+        "value": "400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Teal action used for the main dashboard and account actions.",
+      "html": "<button class=\"ds-primary\">Atur simulasi</button>",
+      "css": ".ds-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; color: var(--surface); background: var(--teal); border: 1px solid transparent; border-radius: 8px; cursor: pointer; font: 680 15px/1.2 var(--font-body); transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; } .ds-primary:hover:not(:disabled) { background: var(--teal-deep); transform: translateY(-1px); } .ds-primary:focus-visible { outline: 3px solid #d58030; outline-offset: 3px; } .ds-primary:disabled { cursor: not-allowed; opacity: .5; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis outlined action in the top bar and supporting controls.",
+      "html": "<button class=\"ds-quiet\">Masuk untuk menyimpan</button>",
+      "css": ".ds-quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; color: var(--teal-deep); background: transparent; border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; font: 680 12px/1.2 var(--font-body); transition: background .18s ease, color .18s ease, border-color .18s ease; } .ds-quiet:hover { background: var(--teal-pale); border-color: var(--teal); } .ds-quiet:focus-visible { outline: 3px solid #d58030; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "White, compact field for simulation parameters.",
+      "html": "<label class=\"ds-field\"><span>Jumlah sampel</span><input type=\"number\" value=\"754\" /></label>",
+      "css": ".ds-field { display: grid; gap: 5px; color: var(--ink); font: 680 11px/1.35 var(--font-body); } .ds-field input { width: 100%; min-height: 36px; padding: 0 9px; color: var(--ink); background: var(--surface); border: 1px solid #b9ccc6; border-radius: 7px; font: 400 15px/1.55 var(--font-body); } .ds-field input:focus-visible { outline: 3px solid #d58030; outline-offset: 3px; }"
+    },
+    {
+      "name": "Signal Bench",
+      "kind": "card",
+      "refersTo": "signal-bench",
+      "description": "White plotting surface holding the signal graph, sample rail, and results.",
+      "html": "<section class=\"ds-signal\"><h3>Sinyal di meja ukur</h3><p>Noise yang sama diberikan ke kedua filter.</p><div class=\"ds-plot\">Signal plot</div></section>",
+      "css": ".ds-signal { padding: 21px 22px 18px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; } .ds-signal h3 { margin: 0; font: 660 27px/1.2 var(--font-body); letter-spacing: -.035em; } .ds-signal p { color: var(--muted); font: 400 13px/1.5 var(--font-body); } .ds-plot { min-height: 110px; display: grid; place-items: center; color: var(--muted); background: var(--paper); border-top: 1px solid var(--rule-light); }"
+    },
+    {
+      "name": "Control Bench",
+      "kind": "card",
+      "refersTo": "control-bench",
+      "description": "Pale tinted parameter surface beside the plot on desktop.",
+      "html": "<aside class=\"ds-controls\"><strong>Atur simulasi</strong><p>Hasil grafik berubah langsung saat nilai diubah.</p><button class=\"ds-control-action\">Simpan simulasi</button></aside>",
+      "css": ".ds-controls { padding: 20px; color: var(--ink); background: #edf5f2; border: 1px solid var(--rule); border-radius: 16px; } .ds-controls strong { font: 700 15px/1.3 var(--font-body); } .ds-controls p { color: var(--muted); font: 400 10px/1.45 var(--font-body); } .ds-control-action { width: 100%; min-height: 40px; margin-top: 12px; color: #fff; background: var(--teal); border: 0; border-radius: 8px; font: 680 15px/1.2 var(--font-body); cursor: pointer; } .ds-control-action:hover { background: var(--teal-deep); } .ds-control-action:focus-visible { outline: 3px solid #d58030; outline-offset: 3px; }"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-link",
+      "description": "Muted desktop links with a teal underline and a scrollable mobile row.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Bagian dashboard\"><a href=\"#dataset\">Dataset</a><a href=\"#proses\">Proses</a><a href=\"#evaluasi\">Evaluasi</a><a href=\"#simulasi\">Simulasi</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: flex-end; gap: 28px; height: 68px; } .ds-nav a { position: relative; display: grid; align-items: center; height: 100%; color: var(--muted); font: 620 13px/1.2 var(--font-body); text-decoration: none; } .ds-nav a::after { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--teal); content: \"\"; transform: scaleX(0); transform-origin: left; transition: transform .2s ease; } .ds-nav a:hover { color: var(--teal-deep); } .ds-nav a:hover::after { transform: scaleX(1); } .ds-nav a:focus-visible { outline: 3px solid #d58030; outline-offset: 3px; } @media (max-width: 760px) { .ds-nav { justify-content: space-between; width: 100%; height: 39px; gap: 18px; overflow-x: auto; } .ds-nav a { flex: 0 0 auto; font-size: 11px; } }"
+    },
+    {
+      "name": "Connected Sample Rail",
+      "kind": "custom",
+      "refersTo": "sample-rail-stage",
+      "description": "One selected grid sample traced through raw, clean, noisy, both filters, and evaluation.",
+      "html": "<div class=\"ds-rail\" aria-label=\"Alur sampel dari raw ke evaluasi\"><div class=\"ds-stage ds-raw\"><i></i><strong>Raw valid terdekat</strong><small>12 detik dari waktu grid</small><b>22,40 °C</b></div><div class=\"ds-stage\"><i></i><strong>Referensi grid</strong><small>Suhu setelah preprocessing</small><b>22,40 °C</b></div><div class=\"ds-stage\"><i></i><strong>Tambah noise</strong><small>Nilai noisy bersama</small><b>21,92 °C</b></div><div class=\"ds-stage\"><i></i><strong>Moving Average</strong><small>Rata-rata jendela berjalan</small><b>22,11 °C</b></div><div class=\"ds-stage\"><i></i><strong>Butterworth</strong><small>Low-pass zero-phase</small><b>21,92 °C</b></div><div class=\"ds-stage ds-evaluation\"><i></i><strong>Evaluasi</strong><small>RMSE · SNR · retensi</small></div></div>",
+      "css": ".ds-rail { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } .ds-rail::before { position: absolute; top: 7px; right: 7px; left: 7px; height: 1px; background: #91b8ac; content: \"\"; animation: ds-rail-trace .9s cubic-bezier(.16,1,.3,1) both; } .ds-stage { position: relative; display: grid; grid-template-columns: 15px minmax(0,1fr); column-gap: 8px; min-width: 0; color: var(--ink); font: 500 10px/1.35 var(--font-body); } .ds-stage i { z-index: 1; width: 14px; height: 14px; background: #fff; border: 2px solid #4f988b; border-radius: 50%; } .ds-stage.ds-raw i { background: var(--amber-pale); border-color: var(--amber); } .ds-stage.ds-evaluation i { background: var(--teal); border-color: var(--teal); } .ds-stage strong, .ds-stage small, .ds-stage b { grid-column: 2; } .ds-stage small { color: var(--muted); } .ds-stage b { margin-top: 4px; color: var(--teal-deep); font-size: 13px; font-variant-numeric: tabular-nums; } .ds-stage:focus-visible { outline: 3px solid #d58030; outline-offset: 3px; } @keyframes ds-rail-trace { from { transform: scaleX(.15); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } } @media (max-width: 760px) { .ds-rail { grid-template-columns: minmax(0,1fr); gap: 0; } .ds-rail::before { top: 7px; right: auto; bottom: 7px; left: 6px; width: 1px; height: auto; } .ds-stage { padding: 2px 0 12px; } } @media (prefers-reduced-motion: reduce) { .ds-rail::before { animation-duration: .01ms; animation-iteration-count: 1; } }"
+    },
+    {
+      "name": "Signal Legend",
+      "kind": "custom",
+      "refersTo": "signal-bench",
+      "description": "Toggleable legend with stable colors for each signal series.",
+      "html": "<div class=\"ds-legend\" role=\"group\" aria-label=\"Tampilkan garis grafik\"><button class=\"ds-legend-item\"><i class=\"ds-line ds-reference\"></i>Referensi</button><button class=\"ds-legend-item\"><i class=\"ds-line ds-noisy\"></i>Noisy</button><button class=\"ds-legend-item\"><i class=\"ds-line ds-average\"></i>Moving Average</button><button class=\"ds-legend-item\"><i class=\"ds-line ds-butterworth\"></i>Butterworth</button></div>",
+      "css": ".ds-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; } .ds-legend-item { display: inline-flex; align-items: center; gap: 7px; padding: 0; color: var(--muted); background: transparent; border: 0; cursor: pointer; font: 500 11px/1.3 var(--font-body); } .ds-legend-item:hover { color: var(--ink); } .ds-legend-item:focus-visible { outline: 3px solid #d58030; outline-offset: 3px; } .ds-line { display: inline-block; width: 20px; height: 0; border-top: 2px solid #166e63; } .ds-noisy { border-color: #c77729; border-top-style: dashed; } .ds-average { border-color: #258e83; } .ds-butterworth { border-color: var(--blue); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Teal Measurement Bench",
+    "overview": "Meja Ukur is a bright digital measurement bench for learning how temperature signals change through processing. A pale cool-green canvas, white plotting surfaces, dark green ink, and teal scale marks keep the dashboard calm and legible while giving the live signal and selected sample a clear visual home.\n\nThe interface treats each experiment as a connected trace. The selected grid sample can be followed from its closest valid raw reading and time offset through the preprocessed reference, one shared noise value, both filter outputs, and evaluation. Dense values and controls sit in compact work surfaces; generous gaps between sections keep the longer explanation readable. Motion is brief and explanatory, and all animation and smooth scrolling yield to reduced-motion preferences.",
+    "keyCharacteristics": [
+      "Bright, light-first measurement workspace with pale green page and control surfaces.",
+      "Teal identifies the bench and clean reference; amber and blue distinguish noise and filter states.",
+      "The signal chart, sample rail, parameter controls, and evaluation stay visually connected."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Color Rule",
+        "body": "Keep one stable color per signal: reference is teal, noisy is amber, Moving Average is green-teal, and Butterworth is blue; amber also marks raw points and rejected-value alerts.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shared Sample Rule",
+        "body": "Keep the selected sample's time index linked from its nearest valid raw reading and displayed offset through the cleaned grid, one shared noise value, both filter outputs, and the evaluation.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do keep the page light, with teal as the primary interaction and measurement color.",
+      "Do preserve the stable signal palette and use dashed styling for the noisy line.",
+      "Do keep the sample rail tied to one selected index and show the raw reading's time offset.",
+      "Do stack the sample rail vertically on mobile and respect reduced-motion preferences."
+    ],
+    "donts": [
+      "Don't imply that the nearest valid raw reading always lands exactly on the grid timestamp.",
+      "Don't change signal colors between the plot, legend, and explanatory labels.",
+      "Don't turn the mobile sample rail into a horizontally scrolling strip.",
+      "Don't apply broad ambient shadows to the dashboard work surfaces."
+    ]
+  }
+}

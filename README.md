@@ -102,3 +102,7 @@ Analisis frekuensi memisahkan tiga hal. `filter_frequency_response.png` adalah r
 
 Untuk bagian Butterworth orde 2, koefisien biquad memakai `k = tan(π fc / fs)`, `Q = 1/√2`, `D = 1 + k/Q + k²`, dan `a2 = (1 - k/Q + k²)/D`. Penyaringan maju-mundur mempertahankan fase nol.
 
+## Dashboard web lokal
+
+Versi web untuk mempelajari alur dan menjalankan simulasi interaktif tersedia di [web/README.md](web/README.md). Jalankan `npm install` dan `npm run dev` dari folder `web`, lalu buka `http://localhost:3000`. Dashboard memakai data preprocessing proyek ini; Supabase digunakan untuk login dan menyimpan riwayat simulasi.
+
