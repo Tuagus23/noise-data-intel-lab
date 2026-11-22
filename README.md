@@ -31,6 +31,7 @@ Tanpa argumen tersebut, skrip memakai seluruh rentang data untuk semua sensor. P
 - `data/data.txt.gz`: dataset yang disertakan.
 - `results_54/filtered_all_sensors.csv`: deret suhu acuan, noisy, dan keluaran filter untuk seluruh sensor yang dapat diproses.
 - `results_54/per_sensor_metrics.csv`: status, panjang segmen, RMSE, SNR, dan metrik perubahan setiap sensor.
+- `results_54/per_sensor_metrics_terformat.xlsx`: workbook per sensor dengan kolom metrik penting ditandai agar mudah dibaca.
 - `results_54/metrics.csv`: ringkasan rata-rata dan median lintas sensor yang berhasil diproses.
 - `results_54/parameter_sweep_summary.csv`: ringkasan 30 ulangan untuk setiap konfigurasi filter.
 - `results_54/parameter_sweep_trials.csv`: rata-rata lintas sensor pada setiap ulangan Monte Carlo.
