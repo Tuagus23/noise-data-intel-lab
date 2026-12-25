@@ -173,6 +173,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .saved-run-heading { display: flex; justify-content: space-between; gap: 10px; color: var(--ink); font-size: 11px; }
 .saved-run-heading span { color: var(--muted); font-size: 10px; font-weight: 500; }
 .saved-run-list > p { margin: 7px 0 0; color: var(--muted); font-size: 10px; }
+.saved-run-list > .form-error { color: var(--danger); font-size: 11px; }
 .saved-run { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; color: var(--ink); text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
 .saved-run:last-child { border-bottom: 0; }
 .saved-run > span:first-child { display: grid; gap: 2px; min-width: 0; }
