@@ -21,6 +21,8 @@ Hasil terbaru disimpan ke `results_54/`. Folder `results/` adalah keluaran lama 
 python run_simulation.py --mote-id 2 --start 2004-03-14T00:00:00 --end 2004-03-15T00:00:00
 ```
 
+Proses dengan `--mote-id` disimpan ke folder terpisah, yaitu `results_54_mote_2/` untuk perintah di atas, sehingga hasil lengkap di `results_54/` tidak tertimpa. Gunakan `--output-dir` untuk memilih folder lain. Jika hanya memakai `--start` dan `--end` tanpa `--mote-id`, semua sensor tetap diproses dan hasilnya ditulis ke `results_54/`; tambahkan `--output-dir` bila hasil lengkap ingin dipertahankan.
+
 Tanpa argumen tersebut, skrip memakai seluruh rentang data untuk semua sensor. Parameter bisa diubah di `config.json`: batas suhu, interval sampling, batas interpolasi, panjang maksimum segmen, noise, dan pengaturan filter.
 
 ## Berkas proyek
