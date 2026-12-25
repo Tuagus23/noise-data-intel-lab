@@ -5,6 +5,15 @@ from __future__ import annotations
 from typing import Any
 
 
+def _join_values(values: list[Any]) -> str:
+    items = [f"{value:g}" for value in values]
+    if len(items) < 2:
+        return "".join(items)
+    if len(items) == 2:
+        return " dan ".join(items)
+    return ", ".join(items[:-1]) + f", dan {items[-1]}"
+
+
 def make_all_sensor_report(
     config: dict[str, Any], log: dict[str, Any], summary: list[dict[str, Any]],
     sensors: list[dict[str, Any]], sweep_summary: list[dict[str, Any]],
@@ -43,6 +52,9 @@ def make_all_sensor_report(
         )
     else:
         tradeoff_summary = "Aktifkan parameter_sweep untuk menghasilkan perbandingan Monte Carlo."
+    windows_text = _join_values(sorted({row["window_samples"] for row in filter_sweep if row["method"] == "Moving Average"}))
+    cutoffs_text = _join_values(sorted({row["cutoff_hz"] for row in filter_sweep if row["method"] == "Butterworth"}))
+    orders_text = _join_values(sorted({row["order"] for row in filter_sweep if row["method"] == "Butterworth"}))
     short_segments = [row for row in processed if row["segment_samples"] < int(config["segment_samples"])]
     short_segment_ids = ", ".join(str(row["mote_id"]) for row in short_segments) or "tidak ada"
     mote30 = next((row for row in sensors if row["mote_id"] == 30), None)
@@ -83,7 +95,7 @@ Tabel ini memakai satu deret noise per sensor untuk konfigurasi default. Nilai i
 
 ## Uji parameter dan Monte Carlo
 
-Uji ini membandingkan Moving Average dengan jendela 3, 5, 7, dan 9 sampel serta Butterworth dengan cutoff 0.001, 0.002, 0.003, 0.005, dan 0.01 Hz pada orde 2 dan 4. Simpangan baku noise tetap {config['noise']['std_dev_c']} °C. Setiap konfigurasi memakai data sensor dan noise yang sama dalam ulangan yang sama, sehingga perbandingan berpasangan; 30 ulangan memakai noise yang dibuat ulang dengan seed berbeda secara deterministik.
+Uji ini membandingkan Moving Average dengan jendela {windows_text} sampel serta Butterworth dengan cutoff {cutoffs_text} Hz pada orde {orders_text}. Simpangan baku noise tetap {config['noise']['std_dev_c']} °C. Setiap konfigurasi memakai data sensor dan noise yang sama dalam ulangan yang sama, sehingga perbandingan berpasangan; 30 ulangan memakai noise yang dibuat ulang dengan seed berbeda secara deterministik.
 
 Angka `rata-rata ± SD` di bawah merangkum 30 nilai rata-rata lintas sensor (bobot sama untuk tiap sensor). SD mengukur variasi antarulangan Monte Carlo pada rata-rata lintas sensor. RMSE dan error perubahan lebih kecil umumnya lebih baik. SNR lebih besar umumnya lebih baik. `gain perubahan` mengukur seberapa besar perubahan referensi antarsampel muncul searah pada hasil filter: 100% berarti gain sama, nilai di bawah 100% berarti teredam, dan di atas 100% berarti diperkuat. Korelasi perubahan menunjukkan kesesuaian arah/pola. Baca keduanya bersama RMSE perubahan.
 
