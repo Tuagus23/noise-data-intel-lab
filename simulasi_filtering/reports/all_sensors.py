@@ -14,9 +14,50 @@ def _join_values(values: list[Any]) -> str:
     return ", ".join(items[:-1]) + f", dan {items[-1]}"
 
 
+def _edge_effect_section(config: dict[str, Any], edge_summary: list[dict[str, Any]]) -> str:
+    """Tunjukkan apakah metode terbaik berubah bila ujung sinyal dinilai terpisah."""
+    by_method = [[row for row in edge_summary if row["method"] == method] for method in ("Moving Average", "Butterworth")]
+    if not all(by_method):
+        return ""
+
+    def compare(region: int, column: str) -> tuple[dict[str, Any], dict[str, Any], int]:
+        best_per_method = [min(rows, key=lambda row: row[column]) for rows in by_method]
+        lower, higher = sorted(best_per_method, key=lambda row: row[column])
+        wins = sum(a[region] < b[region] for a, b in zip(lower["rmse_by_trial_c"], higher["rmse_by_trial_c"], strict=True))
+        return lower, higher, wins
+
+    whole, whole_other, whole_wins = compare(0, "mean_rmse_whole_c")
+    middle, middle_other, middle_wins = compare(1, "mean_rmse_middle_c")
+    shown = {row["configuration"]: row for row in (whole, whole_other, middle, middle_other)}
+    table = "\n".join(
+        f"| {name} | {row['mean_rmse_whole_c']:.4f} | {row['mean_rmse_middle_c']:.4f} | {row['mean_rmse_ends_c']:.4f} |"
+        for name, row in shown.items()
+    )
+    if whole["method"] == middle["method"]:
+        conclusion = f"{whole['method']} lebih rendah pada keduanya, jadi urutan ini bukan akibat ujung sinyal."
+    else:
+        conclusion = (
+            f"Jadi keunggulan {whole['method']} pada seluruh sinyal berasal dari ujung sinyal; "
+            f"di bagian tengah, {middle['method']} lebih dekat ke referensi."
+        )
+    repetitions, samples_per_end = whole["repetitions"], whole["samples_per_end"]
+    minutes = samples_per_end * int(config["resample_interval_seconds"]) / 60
+    return f"""
+
+### Pengaruh ujung sinyal
+
+Di awal dan akhir sinyal, filter tidak punya data di salah satu sisi, sehingga kekurangannya diisi dari sampel tepi yang ber-noise. Untuk melihat pengaruhnya, RMSE dihitung terpisah untuk {samples_per_end} sampel pertama dan terakhir (sekitar {minutes:.0f} menit di tiap ujung) dan untuk bagian tengahnya. Uji ini memakai {whole['sensors_per_trial']} sensor yang segmennya minimal {whole['min_segment_samples']} sampel, jadi angka seluruh sinyal di sini bisa sedikit berbeda dari tabel sebelumnya. Angka adalah rata-rata lintas sensor dan {repetitions} ulangan.
+
+| Konfigurasi terbaik tiap metode | RMSE seluruh sinyal (°C) | RMSE bagian tengah (°C) | RMSE kedua ujung (°C) |
+|---|---:|---:|---:|
+{table}
+
+Pada seluruh sinyal, `{whole['configuration']}` lebih rendah daripada `{whole_other['configuration']}` di {whole_wins} dari {repetitions} ulangan. Pada bagian tengah, `{middle['configuration']}` lebih rendah daripada `{middle_other['configuration']}` di {middle_wins} dari {repetitions} ulangan. {conclusion} `parameter_sweep_edge_effect.csv` memuat angka untuk semua konfigurasi."""
+
+
 def make_all_sensor_report(
     config: dict[str, Any], log: dict[str, Any], summary: list[dict[str, Any]],
-    sensors: list[dict[str, Any]], sweep_summary: list[dict[str, Any]],
+    sensors: list[dict[str, Any]], sweep_summary: list[dict[str, Any]], edge_summary: list[dict[str, Any]],
 ) -> str:
     processed = [row for row in sensors if row["status"] == "processed"]
     no_data = [row["mote_id"] for row in sensors if row["status"] == "no_valid_temperature"]
@@ -103,7 +144,7 @@ Angka `rata-rata ± SD` di bawah merangkum 30 nilai rata-rata lintas sensor (bob
 |---|---:|---:|---:|---:|---:|---:|
 {sweep_table}
 
-{tradeoff_summary} Angka ini menguji rentang parameter yang dicantumkan; tidak otomatis membuktikan ada satu konfigurasi terbaik untuk semua sensor. `parameter_sweep_summary.csv` memuat seluruh angka, `parameter_sweep_trials.csv` memuat hasil rata-rata tiap ulangan, dan `parameter_sweep_per_sensor.csv` memuat rincian per sensor.
+{tradeoff_summary} Angka ini menguji rentang parameter yang dicantumkan; tidak otomatis membuktikan ada satu konfigurasi terbaik untuk semua sensor. `parameter_sweep_summary.csv` memuat seluruh angka, `parameter_sweep_trials.csv` memuat hasil rata-rata tiap ulangan, dan `parameter_sweep_per_sensor.csv` memuat rincian per sensor.{_edge_effect_section(config, edge_summary)}
 
 ## Audit kualitas data dan pembersihan
 
@@ -170,6 +211,7 @@ Eksperimen bersifat offline. Tiap sensor memakai run terpanjangnya sendiri, sehi
 - `parameter_sweep_summary.csv`: rata-rata dan simpangan baku antarulangan Monte Carlo untuk setiap konfigurasi.
 - `parameter_sweep_trials.csv`: metrik rata-rata lintas sensor pada setiap ulangan.
 - `parameter_sweep_per_sensor.csv`: metrik rinci setiap sensor, konfigurasi, dan ulangan.
+- `parameter_sweep_edge_effect.csv`: RMSE seluruh sinyal, bagian tengah, dan kedua ujung untuk setiap konfigurasi.
 - `data_quality_by_sensor.csv`: jumlah/persentase suhu valid dan luar-batas, rentang nilai mentah, serta cakupan segmen per sensor.
 - `temperature_out_of_range_distribution.csv`: frekuensi setiap nilai suhu numerik yang berada di luar batas.
 - `preprocessing_comparison_mote_{config.get('preprocessing_comparison_mote_id', 2)}.png`: perbandingan pengukuran mentah, nilai yang ditandai luar-batas, dan hasil resampling/interpolasi.

@@ -38,6 +38,7 @@ Tanpa argumen tersebut, skrip memakai seluruh rentang data untuk semua sensor. P
 - `results_54/parameter_sweep_summary.csv`: ringkasan 30 ulangan untuk setiap konfigurasi filter.
 - `results_54/parameter_sweep_trials.csv`: rata-rata lintas sensor pada setiap ulangan Monte Carlo.
 - `results_54/parameter_sweep_per_sensor.csv`: rincian per sensor, konfigurasi, dan ulangan.
+- `results_54/parameter_sweep_edge_effect.csv`: RMSE seluruh sinyal, bagian tengah, dan kedua ujung untuk setiap konfigurasi.
 - `results_54/data_quality_by_sensor.csv`: pembersihan dan kelengkapan data per mote.
 - `results_54/temperature_out_of_range_distribution.csv`: frekuensi nilai suhu di luar batas.
 - `results_54/preprocessing_comparison_mote_2.png`: data mentah, data yang ditandai luar-batas, dan sinyal setelah resampling/interpolasi.

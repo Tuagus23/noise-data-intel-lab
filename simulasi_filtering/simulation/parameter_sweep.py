@@ -12,13 +12,56 @@ import numpy as np
 from ..analysis.metrics import SignalMetrics
 from ..filters import ButterworthLowPassFilter, MovingAverageFilter
 
+# Uji pengaruh ujung sinyal: banyak sampel yang dihitung sebagai ujung di tiap sisi, dan
+# panjang segmen minimum supaya bagian tengahnya masih cukup panjang untuk dibandingkan.
+EDGE_SAMPLES = 60
+EDGE_MIN_SEGMENT_SAMPLES = 300
+
+
+def _rmse_by_region(reference: np.ndarray, estimate: np.ndarray) -> tuple[float, float, float]:
+    """RMSE untuk seluruh sinyal, bagian tengah, dan kedua ujungnya."""
+    regions = (slice(None), slice(EDGE_SAMPLES, -EDGE_SAMPLES), np.r_[:EDGE_SAMPLES, -EDGE_SAMPLES:0])
+    whole, middle, ends = (SignalMetrics.calculate(reference[region], estimate[region])[0] for region in regions)
+    return whole, middle, ends
+
+
+def _write_edge_effect(
+    parameter_sets: list[dict[str, Any]],
+    measurements: dict[tuple[str, int], list[tuple[float, float, float]]],
+    repetitions: int, output_dir: Path,
+) -> list[dict[str, Any]]:
+    """Ringkas RMSE per bagian sinyal; kosong bila tidak ada segmen yang cukup panjang."""
+    rows: list[dict[str, Any]] = []
+    for parameter_set in parameter_sets:
+        trials = [measurements[(parameter_set["configuration"], trial)] for trial in range(1, repetitions + 1)]
+        if not trials[0]:
+            continue
+        by_trial = [np.mean(sensors, axis=0).tolist() for sensors in trials]
+        whole, middle, ends = np.mean(by_trial, axis=0).tolist()
+        rows.append({
+            **parameter_set, "repetitions": repetitions, "sensors_per_trial": len(trials[0]),
+            "min_segment_samples": EDGE_MIN_SEGMENT_SAMPLES, "samples_per_end": EDGE_SAMPLES,
+            "mean_rmse_whole_c": whole, "mean_rmse_middle_c": middle, "mean_rmse_ends_c": ends,
+            "rmse_by_trial_c": by_trial,
+        })
+    fields = [
+        "configuration", "method", "window_samples", "order", "cutoff_hz", "repetitions", "sensors_per_trial",
+        "min_segment_samples", "samples_per_end", "mean_rmse_whole_c", "mean_rmse_middle_c", "mean_rmse_ends_c",
+    ]
+    with (output_dir / "parameter_sweep_edge_effect.csv").open("w", newline="", encoding="utf-8-sig") as destination:
+        writer = csv.DictWriter(destination, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    return rows
+
 
 def run_parameter_sweep(
     config: dict[str, Any], processed: dict[int, dict[str, Any]], output_dir: Path,
-) -> list[dict[str, Any]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Kembalikan ringkasan setiap konfigurasi dan RMSE-nya per bagian sinyal."""
     sweep = config.get("parameter_sweep", {})
     if not sweep.get("enabled", True):
-        return []
+        return [], []
     repetitions = int(sweep.get("monte_carlo_repetitions", 30))
     if repetitions < 2:
         raise ValueError("parameter_sweep.monte_carlo_repetitions harus minimal 2.")
@@ -53,6 +96,7 @@ def run_parameter_sweep(
     }, *parameter_sets]
     per_sensor_rows: list[dict[str, Any]] = []
     trial_measurements: dict[tuple[str, int], list[dict[str, float]]] = defaultdict(list)
+    edge_measurements: dict[tuple[str, int], list[tuple[float, float, float]]] = defaultdict(list)
     metric_keys = ["rmse_c", "snr_db", "change_rmse_c_per_sample", "change_retention_pct", "change_correlation"]
 
     for trial in range(repetitions):
@@ -86,6 +130,8 @@ def run_parameter_sweep(
                 }
                 per_sensor_rows.append(row)
                 trial_measurements[(parameter_set["configuration"], trial + 1)].append(metrics)
+                if len(reference) >= EDGE_MIN_SEGMENT_SAMPLES:
+                    edge_measurements[(parameter_set["configuration"], trial + 1)].append(_rmse_by_region(reference, estimate))
         if (trial + 1) % 5 == 0 or trial + 1 == repetitions:
             print(f"Monte Carlo: percobaan {trial + 1}/{repetitions} selesai.", flush=True)
 
@@ -135,4 +181,4 @@ def run_parameter_sweep(
         writer = csv.DictWriter(destination, fieldnames=summary_fields)
         writer.writeheader()
         writer.writerows(summary_rows)
-    return summary_rows
+    return summary_rows, _write_edge_effect(parameter_sets, edge_measurements, repetitions, output_dir)
