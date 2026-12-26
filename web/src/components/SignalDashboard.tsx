@@ -3,9 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Activity, ArrowDownRight, ArrowUpRight, Database, Filter, LogOut, Save, SlidersHorizontal, Thermometer, Waves } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { Activity, ArrowDownRight, ArrowUpRight, Database, LogOut, Save, SlidersHorizontal, Thermometer } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
-import { ErrorPlot, RawComparisonChart, SignalPlot, signalSeries, type ChartSeriesKey } from "@/components/SignalCharts";
+import { AdminOverview } from "@/components/AdminOverview";
+import { SignalFlowDiagram } from "@/components/SignalFlowDiagram";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { ErrorPlot, FilterMethodPreview, RawComparisonChart, SignalPlot, signalSeries, type ChartSeriesKey } from "@/components/SignalCharts";
 import { formatDate, formatElapsed, formatNumber, integerFormat } from "@/lib/format";
 import { loadIntelLabData, type IntelLabData, type IntelSensor } from "@/lib/intel-data";
 import { availableSamples, DEFAULT_PARAMETERS, runSimulation, type SimulationParameters, type SimulationResult } from "@/lib/simulation";
@@ -26,11 +31,20 @@ const methodRows = [
   { key: "butterworth", label: "Butterworth", className: "method-butterworth" },
 ] as const;
 
+const dashboardSections = [
+  { id: "data", label: "Dataset" },
+  { id: "proses", label: "Proses" },
+  { id: "evaluasi", label: "Evaluasi" },
+  { id: "simulasi", label: "Simulasi" },
+] as const;
+const adminDashboardSections = [...dashboardSections, { id: "admin", label: "Admin" }] as const;
+type DashboardSectionId = (typeof adminDashboardSections)[number]["id"];
+
 function HeaderActions() {
   const { client, loading, user } = useAuth();
   if (loading) return <span className="account-loading" aria-label="Memeriksa akun" />;
   if (!user) return <Link href="/auth?next=%2F%23simulasi" className="button button-quiet">Masuk untuk menyimpan</Link>;
-  return <button className="button button-quiet" onClick={() => client?.auth.signOut()}><LogOut size={15} /> Keluar</button>;
+  return <button className="button button-quiet" onClick={() => client?.auth.signOut({ scope: "local" })}><LogOut size={15} /> Keluar</button>;
 }
 
 function LoadingDashboard() {
@@ -102,10 +116,10 @@ function SweepTable({ rows }: { rows: IntelLabData["parameterSweep"] }) {
   );
 }
 
-function ResultsStrip({ result }: { result: SimulationResult }) {
+function ResultsStrip({ result, moteId }: { result: SimulationResult; moteId: number }) {
   return (
     <div className="results-strip" aria-live="polite">
-      <div className="results-strip-heading"><h3>Bagaimana hasil saat ini?</h3><span>Terhadap referensi hasil preprocessing</span></div>
+      <div className="results-strip-heading"><div><h3>Hasil simulasi Mote {moteId}</h3><p>Metode dinilai terhadap referensi preprocessing pada {result.points.length} sampel yang sedang dipilih.</p></div><span>Parameter simulasi aktif</span></div>
       <div className="table-wrap results-table-wrap">
         <p className="table-scroll-hint">Geser tabel untuk membandingkan semua metrik.</p>
         <table className="data-table results-table">
@@ -230,15 +244,37 @@ function SimulationControls({
   );
 }
 
-function FormulaBlock({ formula, caption }: { formula: string; caption: string }) {
-  return <div className="formula-block"><code>{formula}</code><p>{caption}</p></div>;
+function FormulaBlock({ label, caption, children }: { label: string; caption: string; children: ReactNode }) {
+  return <figure className="formula-block"><div className="formula-expression" role="math" aria-label={label}>{children}</div><figcaption>{caption}</figcaption></figure>;
 }
 
 export default function SignalDashboard() {
-  const { user, client } = useAuth();
+  const { user, profile, loading, kicked, kickNoticeReady } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!kickNoticeReady) return;
+    if (kicked) {
+      router.replace("/kicked");
+      return;
+    }
+    if (loading || (user && profile)) return;
+    const next = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    router.replace(`/auth?next=${encodeURIComponent(next)}`);
+  }, [kickNoticeReady, kicked, loading, profile, router, user]);
+
+  if (!kickNoticeReady || kicked || loading || !user || !profile) return <LoadingDashboard />;
+  return <DashboardContent />;
+}
+
+function DashboardContent() {
+  const { scrollTo } = useSmoothScroll();
+  const { user, profile, client } = useAuth();
+  const visibleSections = profile?.role === "super_admin" ? adminDashboardSections : dashboardSections;
   const [data, setData] = useState<IntelLabData | null>(null);
   const [loadError, setLoadError] = useState("");
   const [moteId, setMoteId] = useState(2);
+  const [processMoteId, setProcessMoteId] = useState(2);
   const [params, setParams] = useState(DEFAULT_PARAMETERS);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [visible, setVisible] = useState<Record<ChartSeriesKey, boolean>>({ reference: true, noisy: true, movingAverage: true, butterworth: true });
@@ -249,6 +285,37 @@ export default function SignalDashboard() {
   const [savedRunsOwner, setSavedRunsOwner] = useState<string | null>(null);
   const [savedRunsFailedFor, setSavedRunsFailedFor] = useState<string | null>(null);
   const [reloadRuns, setReloadRuns] = useState(0);
+  const [activeSection, setActiveSection] = useState<DashboardSectionId>("simulasi");
+
+  useEffect(() => {
+    if (!data) return;
+    const sections = visibleSections
+      .map(({ id }) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+    const syncFromHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (visibleSections.some((section) => section.id === hash)) setActiveSection(hash as DashboardSectionId);
+    };
+    syncFromHash();
+    const initialHash = window.location.hash.slice(1);
+    if (visibleSections.some((section) => section.id === initialHash)) {
+      window.requestAnimationFrame(() => scrollTo(`#${initialHash}`));
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+      if (current) setActiveSection(current.target.id as DashboardSectionId);
+    }, { rootMargin: "-110px 0px -66% 0px" });
+
+    sections.forEach((section) => observer.observe(section));
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", syncFromHash);
+    };
+  }, [data, profile?.role, scrollTo, visibleSections]);
 
   useEffect(() => {
     loadIntelLabData().then(setData).catch((error: unknown) => setLoadError(error instanceof Error ? error.message : "Data tidak dapat dimuat."));
@@ -259,11 +326,20 @@ export default function SignalDashboard() {
   const result = useMemo(() => sensor && sensor.points.length >= 18
     ? runSimulation(sensor.points, params, data?.metadata.sampleIntervalSeconds ?? 31)
     : null, [sensor, params, data]);
+  const processSensor = useMemo(() => data?.sensors.find((entry) => entry.moteId === processMoteId), [data, processMoteId]);
+  const processSampleCount = processSensor && data
+    ? availableSamples(processSensor.points, params.samplingIntervalSeconds, data.metadata.sampleIntervalSeconds)
+    : 0;
+  const processResult = useMemo(() => {
+    if (!processSensor || !data || processSampleCount < 18) return null;
+    const allSamplesParams = { ...params, sampleCount: processSampleCount };
+    return runSimulation(processSensor.points, allSamplesParams, data.metadata.sampleIntervalSeconds);
+  }, [data, params, processSampleCount, processSensor]);
 
   useEffect(() => {
     if (!client || !user) return;
     let active = true;
-    client.from("simulation_runs").select("id,name,parameters,metrics,created_at").order("created_at", { ascending: false }).limit(5).then(({ data: rows, error }) => {
+    client.from("simulation_runs").select("id,name,parameters,metrics,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5).then(({ data: rows, error }) => {
       if (!active) return;
       if (error) {
         setSavedRunsFailedFor(user.id);
@@ -335,7 +411,7 @@ export default function SignalDashboard() {
       butterworthCutoffHz: cutoff,
     }));
     setSaveState({ message: `Parameter “${run.name}” dimuat.`, isError: false });
-    document.getElementById("simulasi")?.scrollIntoView({ behavior: "smooth" });
+    scrollTo("#simulasi");
   }
 
   const averageSummary = data.summaries.find((entry) => entry.method === "Moving Average");
@@ -345,8 +421,8 @@ export default function SignalDashboard() {
     <>
       <header className="topbar">
         <a href="#atas" className="brand-lockup" aria-label="Meja Ukur, kembali ke awal"><span className="brand-mark"><Activity size={18} /></span><span>meja<span>ukur</span></span></a>
-        <nav className="main-nav" aria-label="Navigasi utama"><a href="#data">Dataset</a><a href="#proses">Proses</a><a href="#evaluasi">Evaluasi</a><a href="#simulasi">Simulasi</a></nav>
-        <div className="topbar-account">{user ? <span className="account-email">{user.email}</span> : null}<HeaderActions /></div>
+        <nav className="main-nav" aria-label="Navigasi utama">{visibleSections.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={activeSection === id ? "location" : undefined} onClick={() => setActiveSection(id)}>{label}</a>)}</nav>
+        <div className="topbar-account">{user ? <><span className="account-email">{profile?.username ?? "Akun aktif"}</span><span className={`role-badge${profile?.role === "super_admin" ? " role-badge-admin" : ""}`}>{profile?.role === "super_admin" ? "Super admin" : "User"}</span></> : null}<HeaderActions /></div>
       </header>
 
       <main id="atas" className="page-shell">
@@ -368,7 +444,6 @@ export default function SignalDashboard() {
               <SignalPlot points={pageResult.points} selectedIndex={activeSampleIndex} visible={visible} emphasis={focused} />
               <div className="sample-scrubber"><label htmlFor="sample-position">Pilih titik sampel <span>{sample.index + 1} / {pageResult.points.length}</span></label><input id="sample-position" type="range" min="0" max={pageResult.points.length - 1} value={activeSampleIndex} onChange={(event) => setSelectedIndex(Number(event.target.value))} /><div><span>awal segmen</span><span>{formatElapsed(pageResult.points[pageResult.points.length - 1].elapsedSeconds)} data</span></div></div>
               <SampleRail sample={sample} metrics={pageResult.metrics} rawReading={rawReading} focused={focused} onFocus={setFocused} />
-              <ResultsStrip result={pageResult} />
             </div>
             <SimulationControls
               params={params}
@@ -404,31 +479,85 @@ export default function SignalDashboard() {
         </InfoSection>
 
         <InfoSection id="proses" title="Gangguan dibuat terkontrol, lalu dua filter dibandingkan" copy="Tujuannya menguji seberapa jauh filter meredam noise dan apa dampaknya terhadap perubahan suhu yang ingin dipertahankan.">
-          <div className="process-diagram" aria-label="Alur simulasi suhu">
-            <div className="process-stage"><span className="process-symbol"><Thermometer size={19} /></span><strong>Referensi</strong><small>Suhu setelah preprocessing</small></div><span className="process-connector" />
-            <div className="process-stage"><span className="process-symbol"><Waves size={19} /></span><strong>Tambah noise</strong><small>Gaussian · σ {formatNumber(data.metadata.defaultNoiseStdDevC, 1)} °C</small></div><span className="process-connector" />
-            <div className="process-stage"><span className="process-symbol"><Filter size={19} /></span><strong>Dua filter</strong><small>MA dan Butterworth</small></div><span className="process-connector" />
-            <div className="process-stage"><span className="process-symbol"><Activity size={19} /></span><strong>Evaluasi</strong><small>RMSE · SNR · perubahan</small></div>
+          <div className="process-mote-control">
+            <div><label htmlFor="process-mote-select">Lihat grafik mote</label><p>Pilih Mote 1–54. Grafik memakai semua sampel yang tersedia dan parameter filter aktif.</p></div>
+            <select id="process-mote-select" value={processMoteId} onChange={(event) => setProcessMoteId(Number(event.target.value))}>
+              {Array.from({ length: data.metadata.sensorCount }, (_, index) => index + 1).map((id) => {
+                const entry = data.sensors.find((candidate) => candidate.moteId === id);
+                const count = entry ? availableSamples(entry.points, params.samplingIntervalSeconds, data.metadata.sampleIntervalSeconds) : 0;
+                const unavailable = count < 18;
+                const status = !entry || count === 0 ? "data suhu tidak tersedia" : count < 18 ? `hanya ${count} sampel; minimal 18` : `${count} sampel`;
+                return <option key={id} value={id} disabled={unavailable}>Mote {id} · {status}</option>;
+              })}
+            </select>
           </div>
+          <SignalFlowDiagram noiseLabel={`Gaussian · σ ${formatNumber(data.metadata.defaultNoiseStdDevC, 1)} °C`} />
+          {!processResult && <p className="process-empty-state" role="status">Mote {processMoteId} belum memiliki sedikitnya 18 sampel suhu yang valid untuk menggambar hasil kedua filter. Pilih mote lain pada daftar.</p>}
           <div className="method-explainers">
-            <article className="method-explainer"><div className="method-explainer-top"><span className="method-dot method-average" /><h3>Moving Average</h3></div><p>Mengganti tiap titik dengan rata-rata beberapa sampel di sekitarnya. Mudah dipahami, tetapi jendela yang besar bisa meratakan perubahan yang cepat.</p><FormulaBlock formula="y[n] = (1 / M) Σ x[n − k]" caption={`Default: M = 5 sampel atau kira-kira ${formatElapsed(params.movingAverageWindow * params.samplingIntervalSeconds)} pada pengaturan simulasi.`} /></article>
-            <article className="method-explainer"><div className="method-explainer-top"><span className="method-dot method-butterworth" /><h3>Butterworth low-pass</h3></div><p>Melewatkan perubahan lambat dan meredam komponen frekuensi tinggi. Implementasi proyek menyaring maju-mundur agar fase sinyal tetap nol.</p><FormulaBlock formula="k = tan(π f_c / f_s) · Q = 1/√2" caption={`Default: orde 2, cutoff ${formatNumber(params.butterworthCutoffHz, 3)} Hz. Periode skala cutoff sekitar ${formatElapsed(1 / params.butterworthCutoffHz)}.`} /></article>
-            <article className="method-explainer noise-explainer"><div className="method-explainer-top"><span className="method-dot method-noisy" /><h3>Noise Gaussian</h3></div><p>Setiap sampel mendapat gangguan acak dari distribusi normal dengan rata-rata 0 °C dan simpangan baku yang bisa diubah. Noise yang sama masuk ke kedua filter.</p><FormulaBlock formula="x_noisy[n] = x_ref[n] + ε[n]" caption="ε ~ 𝒩(0, σ²). Nilai σ 0,5 °C adalah asumsi simulasi, bukan noise yang diukur pada mote Intel Lab." /></article>
+            <motion.article className="method-explainer" whileHover={{ y: -3, boxShadow: "0 10px 24px rgba(23, 59, 54, 0.1)" }} transition={{ type: "tween", duration: 0.18, ease: "easeOut" }}>
+              <div className="method-explainer-top"><span className="method-dot method-average" /><h3>Moving Average</h3></div>
+              <p>Mengganti tiap titik dengan rata-rata beberapa sampel di sekitarnya. Mudah dipahami, tetapi jendela yang besar bisa meratakan perubahan yang cepat.</p>
+              {processResult && <FilterMethodPreview points={processResult.points} method="movingAverage" moteId={processMoteId} />}
+              <FormulaBlock label="y n sama dengan satu per M dikali jumlah x ekstensi n tambah k" caption={`M adalah lebar jendela (${params.movingAverageWindow} sampel, sekitar ${formatElapsed(params.movingAverageWindow * params.samplingIntervalSeconds)}). Di batas sinyal, nilai ujung diulang.`}>
+                <math display="block"><mrow><mi>y</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mo>−</mo><mi>L</mi></mrow><mi>R</mi></munderover><msub><mi>x</mi><mi>ext</mi></msub><mo>[</mo><mi>n</mi><mo>+</mo><mi>k</mi><mo>]</mo></mrow></math>
+                <math display="block"><mrow><mi>L</mi><mo>=</mo><mo>⌊</mo><mfrac><mi>M</mi><mn>2</mn></mfrac><mo>⌋</mo><mo>,</mo><mspace width="0.8em" /><mi>R</mi><mo>=</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>L</mi></mrow></math>
+              </FormulaBlock>
+            </motion.article>
+            <motion.article className="method-explainer" whileHover={{ y: -3, boxShadow: "0 10px 24px rgba(23, 59, 54, 0.1)" }} transition={{ type: "tween", duration: 0.18, ease: "easeOut" }}>
+              <div className="method-explainer-top"><span className="method-dot method-butterworth" /><h3>Butterworth low-pass</h3></div>
+              <p>Melewatkan perubahan lambat dan meredam komponen frekuensi tinggi. Implementasi proyek menyaring maju-mundur agar fase sinyal tetap nol.</p>
+              {processResult && <FilterMethodPreview points={processResult.points} method="butterworth" moteId={processMoteId} />}
+              <FormulaBlock label="Persamaan bagian Butterworth orde dua: transformasi cutoff, faktor kualitas, koefisien pembilang, dan koefisien penyebut" caption={`Default: orde ${params.butterworthOrder}, cutoff ${formatNumber(params.butterworthCutoffHz, 3)} Hz. Bagian orde dua disusun berurutan untuk orde empat.`}>
+                <math display="block"><mrow><mi>k</mi><mo>=</mo><mi>tan</mi><mo>(</mo><mi>π</mi><mfrac><msub><mi>f</mi><mi>c</mi></msub><msub><mi>f</mi><mi>s</mi></msub></mfrac><mo>)</mo></mrow></math>
+                <math display="block"><mrow><msub><mi>Q</mi><mi>r</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>sin</mi><mo>(</mo><mfrac><mrow><mo>(</mo><mn>2</mn><mi>r</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>π</mi></mrow><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><mo>)</mo></mrow></mfrac></mrow></math>
+                <math display="block"><mrow><mi>D</mi><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mi>k</mi><mi>Q</mi></mfrac><mo>+</mo><msup><mi>k</mi><mn>2</mn></msup></mrow></math>
+                <math display="block"><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><mfrac><msup><mi>k</mi><mn>2</mn></msup><mi>D</mi></mfrac><mo>,</mo><mspace width="0.4em" /><msub><mi>b</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><msup><mi>k</mi><mn>2</mn></msup></mrow><mi>D</mi></mfrac></mrow></math>
+                <math display="block"><mrow><msub><mi>a</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>(</mo><msup><mi>k</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>D</mi></mfrac><mo>,</mo><mspace width="0.4em" /><msub><mi>a</mi><mn>2</mn></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mfrac><mi>k</mi><mi>Q</mi></mfrac><mo>+</mo><msup><mi>k</mi><mn>2</mn></msup></mrow><mi>D</mi></mfrac></mrow></math>
+              </FormulaBlock>
+            </motion.article>
+            <motion.article className="method-explainer noise-explainer" whileHover={{ y: -3, boxShadow: "0 10px 24px rgba(23, 59, 54, 0.1)" }} transition={{ type: "tween", duration: 0.18, ease: "easeOut" }}>
+              <div className="method-explainer-top"><span className="method-dot method-noisy" /><h3>Noise Gaussian</h3></div>
+              <p>Setiap sampel mendapat gangguan acak dari distribusi normal dengan rata-rata 0 °C dan simpangan baku yang bisa diubah. Noise yang sama masuk ke kedua filter.</p>
+              <FormulaBlock label="Sinyal noisy sama dengan referensi ditambah gangguan epsilon; epsilon mengikuti distribusi normal dengan rata-rata nol dan variansi sigma kuadrat" caption={`ε diambil dari distribusi normal. Simpangan baku saat ini ${formatNumber(params.noiseStdDevC, 1)} °C; ini asumsi simulasi, bukan pengukuran noise sensor.`}>
+                <math display="block"><mrow><msub><mi>x</mi><mi>noisy</mi></msub><mo>[</mo><mi>n</mi><mo>]</mo><mo>=</mo><msub><mi>x</mi><mi>ref</mi></msub><mo>[</mo><mi>n</mi><mo>]</mo><mo>+</mo><mi>ε</mi><mo>[</mo><mi>n</mi><mo>]</mo></mrow></math>
+                <math display="block"><mrow><mi>ε</mi><mo>∼</mo><mi>𝒩</mi><mo>(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>)</mo></mrow></math>
+              </FormulaBlock>
+            </motion.article>
           </div>
         </InfoSection>
 
         <InfoSection id="evaluasi" title="Filter terbaik harus menjaga dua hal" copy="RMSE dan SNR menilai kedekatan ke referensi; metrik perubahan membantu melihat apakah gerak suhu ikut terhapus.">
+          <ResultsStrip result={pageResult} moteId={moteId} />
           <div className="evaluation-layout">
             <div className="evaluation-definitions">
-              <FormulaBlock formula="RMSE = √[ (1/N) Σ (y[n] − x_ref[n])² ]" caption="RMSE rendah berarti selisih hasil terhadap referensi kecil. Satuannya °C." />
-              <FormulaBlock formula="SNR = 10 log₁₀(P_sinyal / P_error)" caption="SNR lebih tinggi berarti daya variasi referensi lebih besar dibanding daya error." />
-              <FormulaBlock formula="Retensi = 100 × cov(Δx_ref, Δy) / var(Δx_ref)" caption="100% berarti perubahan rata-rata sebanding; di atas atau di bawahnya tidak otomatis buruk atau baik. Periksa RMSE dan korelasi bersama-sama." />
+              <FormulaBlock label="RMSE adalah akar dari rata-rata kuadrat selisih keluaran y dan referensi x ref" caption="RMSE merangkum error suhu per sampel; makin kecil berarti hasil makin dekat ke referensi. Satuan: °C.">
+                <math display="block"><mrow><mi>RMSE</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo>(</mo><mi>y</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>−</mo><msub><mi>x</mi><mi>ref</mi></msub><mo>[</mo><mi>n</mi><mo>]</mo><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math>
+              </FormulaBlock>
+              <FormulaBlock label="SNR dalam desibel sama dengan sepuluh kali logaritma basis sepuluh variansi referensi dibagi mean squared error" caption="Daya sinyal dihitung sebagai variansi referensi terhadap rata-ratanya; daya error adalah MSE hasil terhadap referensi.">
+                <math display="block"><mrow><mi>SNR</mi><mo>[</mo><mi>dB</mi><mo>]</mo><mo>=</mo><mn>10</mn><msub><mi>log</mi><mn>10</mn></msub></mrow></math>
+                <math display="block"><mrow><mo>(</mo><mfrac><mrow><mi>Var</mi><mo>(</mo><msub><mi>x</mi><mi>ref</mi></msub><mo>)</mo></mrow><mrow><mi>MSE</mi><mo>(</mo><mi>y</mi><mo>,</mo><msub><mi>x</mi><mi>ref</mi></msub><mo>)</mo></mrow></mfrac><mo>)</mo></mrow></math>
+              </FormulaBlock>
+              <FormulaBlock label="RMSE perubahan adalah akar dari rata-rata kuadrat selisih perubahan keluaran dan perubahan referensi" caption="Δx dan Δy adalah beda dua sampel bertetangga. Metrik ini mengukur distorsi perubahan suhu, bukan hanya levelnya.">
+                <math display="block"><mrow><msub><mi>RMSE</mi><mi>Δ</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>2</mn></mrow></munderover><msup><mrow><mo>(</mo><mi>Δ</mi><mi>y</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>−</mo><mi>Δ</mi><msub><mi>x</mi><mi>ref</mi></msub><mo>[</mo><mi>n</mi><mo>]</mo><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math>
+                <math display="block"><mrow><mi>Δ</mi><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo><mo>=</mo><mi>x</mi><mo>[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>]</mo><mo>−</mo><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo></mrow></math>
+              </FormulaBlock>
+              <FormulaBlock label="Retensi perubahan persen sama dengan seratus kali kovariansi perubahan referensi dengan perubahan keluaran dibagi variansi perubahan referensi" caption="100% berarti perubahan keluaran bergerak sebanding dengan referensi; tafsirkan bersama RMSE perubahan dan korelasi.">
+                <math display="block"><mrow><mi>Retensi</mi><mo>=</mo><mn>100</mn><mo>%</mo><mo>×</mo><mfrac><mrow><mi>Cov</mi><mo>(</mo><mi>Δ</mi><msub><mi>x</mi><mi>ref</mi></msub><mo>,</mo><mi>Δ</mi><mi>y</mi><mo>)</mo></mrow><mrow><mi>Var</mi><mo>(</mo><mi>Δ</mi><msub><mi>x</mi><mi>ref</mi></msub><mo>)</mo></mrow></mfrac></mrow></math>
+              </FormulaBlock>
               <p className="reading-rule"><strong>Cara membaca hasil:</strong> cari RMSE rendah dan SNR tinggi, lalu periksa apakah retensi dan pola perubahan masih masuk akal. Tidak ada satu angka yang menceritakan semuanya.</p>
             </div>
-            <div className="aggregate-results"><div className="aggregate-title"><h3>Eksperimen default seluruh sensor</h3><span>Rata-rata · {data.metadata.processedSensorCount} mote</span></div><EvaluationTable summaries={data.summaries} /><div className="aggregate-reading"><ArrowDownRight size={16} /><p>Dengan pengaturan default, Butterworth menghasilkan RMSE rata-rata {formatNumber(butterSummary?.meanRmseC, 3)} °C dan SNR {formatNumber(butterSummary?.meanSnrDb, 2)} dB. Moving Average: {formatNumber(averageSummary?.meanRmseC, 3)} °C dan {formatNumber(averageSummary?.meanSnrDb, 2)} dB.</p></div></div>
+            <motion.div className="aggregate-results" whileHover={{ y: -2, boxShadow: "0 10px 24px rgba(23, 59, 54, 0.1)" }} transition={{ type: "tween", duration: 0.18, ease: "easeOut" }}>
+              <div className="aggregate-title"><h3>Eksperimen default seluruh sensor</h3><span>Rata-rata · {data.metadata.processedSensorCount} mote</span></div>
+              <EvaluationTable summaries={data.summaries} />
+              <div className="aggregate-reading"><ArrowDownRight size={16} /><p>Dengan pengaturan default, Butterworth menghasilkan RMSE rata-rata {formatNumber(butterSummary?.meanRmseC, 3)} °C dan SNR {formatNumber(butterSummary?.meanSnrDb, 2)} dB. Moving Average: {formatNumber(averageSummary?.meanRmseC, 3)} °C dan {formatNumber(averageSummary?.meanSnrDb, 2)} dB.</p></div>
+            </motion.div>
           </div>
           <SweepTable rows={data.parameterSweep} />
         </InfoSection>
+
+        {profile?.role === "super_admin" && client && user && <InfoSection id="admin" title="Ruang kerja super admin" copy="Pengelolaan akun dan audit simulasi lintas pengguna.">
+          <AdminOverview client={client} currentUserId={user.id} />
+        </InfoSection>}
 
         <section className="closing-note"><div className="closing-icon"><Activity size={18} /></div><p><strong>Yang diuji di sini adalah metode pemrosesan.</strong> Referensi merupakan sinyal bersih hasil preprocessing, sementara gangguan Gaussian dibangkitkan di dalam simulasi. Hasil tidak membuktikan kondisi atau akurasi fisik sensor.</p><a href="#simulasi">Kembali ke simulasi <ArrowUpRight size={15} /></a></section>
         <footer className="site-footer"><span>Meja Ukur · Simulasi filtering suhu Intel Lab</span><span>Data dan hasil simulasi ditampilkan lokal; riwayat akun disimpan di Supabase.</span></footer>
