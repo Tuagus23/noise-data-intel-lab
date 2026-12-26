@@ -84,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    async function loadProfile(nextUser: User | null) {
+    async function loadProfile(nextUser: User | null, attempt = 0) {
       if (!nextUser) {
         if (active) {
           setUser(null);
@@ -101,7 +101,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
 
       if (!active) return;
-      if (error || !data) {
+      if (error) {
+        // A network or server hiccup is not a revoked session: keep it and retry.
+        if (attempt < 3) {
+          window.setTimeout(() => { if (active) void loadProfile(nextUser, attempt + 1); }, 3_000);
+          return;
+        }
+        setUser(null);
+        setProfile(null);
+        setLoading(false);
+        return;
+      }
+      if (!data) {
+        // No visible profile row: not on the roster, or RLS hides it because the session was revoked.
         await markIfCurrentSessionWasKicked();
         if (!active) return;
         setUser(null);

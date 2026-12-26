@@ -9,17 +9,16 @@ Web lokal untuk mempelajari satu alur sinyal suhu: pembacaan sensor → preproce
 3. Jalankan `npm run dev`.
 4. Buka `http://localhost:3000`.
 
-Data dataset sudah disertakan di `public/data/intel-lab.json`, jadi dashboard dapat dibuka tanpa menjalankan skrip Python terlebih dahulu.
+Data dataset sudah disertakan di `public/data/intel-lab.json`, jadi skrip Python tidak perlu dijalankan terlebih dahulu.
 
 ## Supabase untuk akun dan riwayat simulasi
 
-Tanpa konfigurasi Supabase, dashboard dan simulasi tetap dapat dipakai; login dan penyimpanan riwayat tidak tersedia.
+Dashboard hanya terbuka untuk akun yang terdaftar di roster, jadi Supabase wajib dikonfigurasi. Tanpa `.env.local`, setiap halaman diarahkan ke form masuk dan tombol masuk dinonaktifkan.
 
 1. Salin `.env.example` menjadi `.env.local`.
 2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dari project Supabase.
-3. Di pengaturan Auth Supabase, set Site URL ke `http://localhost:3000` dan tambahkan `http://localhost:3000/auth/callback` sebagai Redirect URL.
-4. Terapkan semua file `../supabase/migrations/*.sql` melalui SQL Editor Supabase dalam urutan timestamp.
-5. Mulai ulang server dengan `npm run dev`.
+3. Terapkan semua file `../supabase/migrations/*.sql` melalui SQL Editor Supabase dalam urutan timestamp.
+4. Buat akun roster (lihat bagian berikut), lalu mulai ulang server dengan `npm run dev`.
 
 Gunakan publishable key saja di aplikasi browser. Jangan masukkan `service_role` key ke variabel `NEXT_PUBLIC_*`. Tabel `simulation_runs` memakai Row Level Security: user biasa hanya dapat membaca dan mengubah simpanannya sendiri; super admin dapat melihat dan mengelola semua hasil simulasi.
 

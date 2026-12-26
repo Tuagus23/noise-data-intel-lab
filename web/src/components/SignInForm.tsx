@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "@/components/AuthProvider";
+import { safeNextPath } from "@/lib/safe-next";
 
 const loginPageUrl = "https://noise-data-intel-lab.vercel.app/auth";
 const loginArtImages = [
@@ -120,10 +121,7 @@ export function SignInForm() {
     image.src = imageUrl;
   }
 
-  const nextPath = () => {
-    const next = new URLSearchParams(window.location.search).get("next") ?? "/";
-    return next.startsWith("/") && !next.startsWith("//") ? next : "/";
-  };
+  const nextPath = () => safeNextPath(new URLSearchParams(window.location.search).get("next"), window.location.origin);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
