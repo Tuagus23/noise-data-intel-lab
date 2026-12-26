@@ -103,6 +103,16 @@ Analisis frekuensi memisahkan tiga hal. `filter_frequency_response.png` adalah r
 
 Untuk bagian Butterworth orde 2, koefisien biquad memakai `k = tan(π fc / fs)`, `Q = 1/√2`, `D = 1 + k/Q + k²`, dan `a2 = (1 - k/Q + k²)/D`. Penyaringan maju-mundur mempertahankan fase nol.
 
+## Uji kesamaan filter Python dan web
+
+Moving Average dan Butterworth diimplementasikan dua kali: di `simulasi_filtering/filters/` dan di `web/src/lib/simulation.ts`. Uji berikut memberi sinyal tetap yang sama ke keduanya, tanpa pembangkit noise masing-masing, lalu membandingkan keluarannya sampel demi sampel. Jalankan dari folder utama proyek:
+
+```powershell
+python -m unittest discover -s tests -t . -v
+```
+
+Diperlukan NumPy dari `requirements.txt` dan Node.js 22.18 atau lebih baru di PATH; `npm install` tidak diperlukan. Toleransinya adalah selisih absolut 1e-9 °C per sampel (`TOLERANCE_C` di `tests/test_filter_parity.py`), cukup untuk pembulatan float64 tetapi jauh di bawah ketelitian data suhu.
+
 ## Dashboard web lokal
 
 Versi web untuk mempelajari alur dan menjalankan simulasi interaktif tersedia di [web/README.md](web/README.md). Jalankan `npm install` dan `npm run dev` dari folder `web`, lalu buka `http://localhost:3000`. Dashboard memakai data preprocessing proyek ini; Supabase digunakan untuk login dan menyimpan riwayat simulasi.
