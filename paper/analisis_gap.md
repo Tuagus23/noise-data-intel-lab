@@ -1,14 +1,14 @@
 # Analisis gap 2020–2025: filter low-pass pada suhu Intel Lab
 
-Tahap 1 dari rencana paper, 26 Desember 2026. Dasarnya 21 paper yang dibaca penuh (8 memakai dataset Intel Lab) dan uji awal pada data proyek ini.
+Tahap 1 dari rencana paper, 26 Desember 2026. Dasarnya 21 paper yang dibaca penuh (8 memakai dataset Intel Lab), 11 paper yang dibaca pada bagian relevannya, dan uji awal pada data proyek ini.
 
 ## Kesimpulan
 
-**Gap yang disarankan:** paper terdahulu menguji filter dengan noise buatan yang besarnya tidak pernah diukur, dan membandingkan filter tanpa menyamakan penanganan tepi sinyal.
+**Gap yang disarankan:** belum ditemukan paper yang membandingkan Moving Average (MA) dan Butterworth pada suhu Intel Lab dengan besar noise yang ditaksir dari datanya dan penanganan tepi yang disamakan.
 
-Uji awal pada 53 mote menunjukkan akibatnya:
+Uji awal pada 53 mote menunjukkan mengapa keduanya penting:
 
-- **Besar noise menentukan parameter.** Noise asli sekitar 0,01 °C, sedangkan proyek ini memakai 0,5 °C. Jendela Moving Average (MA) terbaik bergeser dari 1 sampel (tanpa filter) menjadi 41 sampel.
+- **Besar noise menentukan parameter.** Noise antarbacaan sekitar 0,01 °C, sedangkan proyek ini memakai 0,5 °C. Jendela MA terbaik bergeser dari 1 sampel (tanpa filter) menjadi 41 sampel.
 - **Kebijakan tepi menentukan pemenang.** Pada σ 0,5 °C, MA unggul di pipeline sekarang. Setelah tepi disamakan, Butterworth unggul di 46–47 dari 50 mote.
 - **Jenis filter hanya faktor sekunder.** Dengan tepi yang sama, selisih RMSE keduanya 3–10% untuk σ 0,01–1 °C.
 
@@ -16,31 +16,42 @@ Kesimpulan laporan proyek saat ini, "RMSE terendah berasal dari `MA_window_41`",
 
 ## Gap dan buktinya
 
-### Gap 1. Besar noise diasumsikan, tidak diukur (gap utama)
+### Gap 1. Besar noise ditetapkan sendiri atau tercampur perubahan suhu (gap utama)
 
-Tidak satu pun dari paper berikut mengukur noise asli data suhu Intel Lab:
+Paper berikut menambahkan noise ke suhu Intel Lab. Datasetnya sama, tetapi besarnya berbeda sampai beberapa orde, dan tidak satu pun berasal dari pengukuran noise pada dataset ini:
 
-| Paper | Noise buatan | Alasan besarnya |
-|---|---|---|
-| [Ji (2023)](https://arxiv.org/abs/2401.00133) | Gaussian, σ 1–8 °C | tidak dijelaskan |
-| [Safaei dkk. (2022)](https://doi.org/10.1002/spe.3020) | Gaussian, σ 5; 7,5; 10 | tidak dijelaskan |
-| [He dkk. (2022)](https://doi.org/10.3390/s22051992) | Gaussian, varians 20 (σ ≈ 4,5) | tidak dijelaskan |
-| [Ahmad & Alkhammash (2024)](https://doi.org/10.3390/s24155046) | offset −3 sampai +3 | meniru sensor yang tidak presisi |
-| [Torkamani dkk. (2025)](https://arxiv.org/abs/2509.19056)* | Gaussian, SNR 10 dB | tidak ditemukan |
-| [Jian dkk. (2023)](https://arxiv.org/abs/2308.06949)* | Gaussian, 5% energi sinyal | tidak ditemukan |
-| Proyek ini | Gaussian, σ 0,5 °C | asumsi simulasi |
+| Paper | Peran noise | Besar | Dasar pemilihan |
+|---|---|---|---|
+| [Ji (2023)](https://arxiv.org/abs/2401.00133) | galat ukur | σ 1–8 °C | tidak dijelaskan |
+| [Sandberg & Chehreghani (2025)](https://arxiv.org/abs/2502.01226)* | galat ukur | σ 0,7 °C | sekitar 5% varians sinyal |
+| [Yang dkk. (2022)](https://doi.org/10.1098/rspa.2021.0781)* | galat ukur | σ 0,0001 | "noise kecil" |
+| [Torkamani & Zayyani (2021)](https://doi.org/10.1109/tcsii.2020.3045217)* | galat ukur | SNR sekitar 7 dB | tidak ditemukan |
+| [Torkamani dkk. (2025)](https://arxiv.org/abs/2509.19056)* | galat ukur | SNR 10 dB | tidak ditemukan |
+| [Jian dkk. (2023)](https://arxiv.org/abs/2308.06949)* | galat ukur | 5% energi sinyal | tidak ditemukan |
+| [Safaei dkk. (2022)](https://doi.org/10.1002/spe.3020) | outlier buatan | σ 5; 7,5; 10 | tidak dijelaskan |
+| [He dkk. (2022)](https://doi.org/10.3390/s22051992) | data rusak buatan | varians 20 (σ ≈ 4,5) | tidak dijelaskan |
+| [Ahmad & Alkhammash (2024)](https://doi.org/10.3390/s24155046) | anomali buatan | offset −3 sampai +3 | meniru sensor yang tidak presisi |
+| Proyek ini | galat ukur | σ 0,5 °C | asumsi simulasi |
 
-\* Baru dibaca sebagian (pendahuluan dan eksperimen).
+\* Dibaca pada bagian relevannya saja.
+
+Dua paper sudah menaksir noise dari datanya. Keduanya wajib dikutip, dan taksirannya memuat hal lain selain noise sensor:
+
+- [Liesegang dkk. (2021)](https://doi.org/10.1109/tcomm.2021.3112206) menganggap suhu tetap selama 45 menit. Noise mereka adalah sisa bacaan terhadap rata-rata jendela itu. Nilainya tidak dilaporkan.
+- [Kharkovskii dkk. (2020)](https://arxiv.org/abs/2002.09670) menaksir varians 0,0597 (σ ≈ 0,24 °C) dari model spasial 41 sensor. Taksiran seperti ini kemungkinan memuat beda kalibrasi antarsensor dan variasi suhu setempat.
 
 Hasil ukur dari bacaan mentah proyek, sebelum resampling:
 
-| Penaksir σ noise | Median 53 mote | Kuartil 1–3 | Maksimum |
+| Penaksir σ noise | Median | Kuartil 1–3 | Maksimum |
 |---|---:|---:|---:|
-| Selisih orde 1 | 0,0187 °C | 0,0103–0,0288 | 0,0942 |
-| Selisih orde 2 | 0,0099 °C | 0,0072–0,0184 | 0,0920 |
-| Selisih orde 3 | 0,0088 °C | 0,0070–0,0196 | 0,0934 |
+| Selisih orde 1 (53 mote) | 0,0187 °C | 0,0103–0,0288 | 0,0942 |
+| Selisih orde 2 (53 mote) | 0,0099 °C | 0,0072–0,0184 | 0,0920 |
+| Selisih orde 3 (53 mote) | 0,0088 °C | 0,0070–0,0196 | 0,0934 |
+| Sisa rata-rata 45 menit, cara Liesegang (52 mote) | 0,1108 °C | 0,0620–0,1809 | 0,4654 |
 
-Selisih orde 1 masih memuat perubahan suhu nyata, sehingga cenderung terlalu besar. Tidak ada mote yang mencapai 0,1 °C. Penaksir ini hanya menangkap noise yang berubah antarbacaan, bukan drift atau bias kalibrasi. [Alam dkk. (2020)](https://doi.org/10.3390/s20041011) memberi petunjuk searah: hanya 10% selisih antarbacaan berurutan yang lebih dari 0,1.
+Cara 45 menit memberi angka 11 kali lebih besar daripada selisih orde 2. Hanya sekitar 2% variansnya berasal dari noise antarbacaan. Sisanya variasi lambat, yaitu perubahan suhu yang justru harus dipertahankan filter.
+
+Penaksir selisih punya batas: ia menangkap noise yang berubah antarbacaan, bukan drift atau bias kalibrasi. Selisih orde 1 juga masih memuat perubahan suhu nyata. [Alam dkk. (2020)](https://doi.org/10.3390/s20041011) memberi petunjuk searah: hanya 10% selisih antarbacaan berurutan yang lebih dari 0,1.
 
 Pengaruhnya terhadap parameter terbaik, dengan tepi kedua filter disamakan (RMSE rata-rata 53 mote, 10 realisasi noise):
 
@@ -54,7 +65,7 @@ Pengaruhnya terhadap parameter terbaik, dengan tepi kedua filter disamakan (RMSE
 | 0,5 °C | 0,5000 | 41 sampel (0,1101) | 0,0004 Hz (0,1029) | 0/53 |
 | 1 °C | 1,0001 | 51 sampel (0,1827) | 0,0003 Hz (0,1649) | 0/53 |
 
-Pada tingkat noise asli, MA-41 merusak sinyal di sebagian besar mote. Pada σ 0,01–0,02 °C, sinyal acuan sendiri memuat noise sebesar itu. RMSE MA-41 di sana (0,057) jauh di atasnya, jadi arah kesimpulan ini aman, tetapi selisih kecil antarfilter di dua baris pertama belum bisa dipercaya.
+Salah taksir noise mengubah keputusan: pada σ 0,1 °C jendela terbaiknya 9 sampel, sedangkan pada σ 0,01 °C lebih baik tanpa MA. Pada σ 0,01–0,02 °C, MA-41 merusak sinyal di sebagian besar mote. Sinyal acuan sendiri memuat noise sebesar itu. RMSE MA-41 di sana (0,057) jauh di atasnya, jadi arah kesimpulan ini aman, tetapi selisih kecil antarfilter di dua baris pertama belum bisa dipercaya.
 
 ### Gap 2. Penanganan tepi tidak disamakan saat filter dibandingkan
 
@@ -95,24 +106,28 @@ Ini bukti kuat bahwa nilai tersebut adalah kata digital yang jenuh, bukan suhu. 
 
 ## Uji tandingan
 
-Pencarian teks penuh OpenAlex 2020–2025 untuk mencoba membantah gap:
+Pencarian teks penuh OpenAlex untuk mencoba membantah gap:
 
-| Kata kunci | Hasil |
-|---|---:|
-| "Intel Berkeley" + Butterworth | 1 (artikel survei) |
-| "Intel Lab" + motes + Butterworth | 0 |
-| "Mica2Dot" + Butterworth | 0 |
-| "Intel Berkeley" + "Allan variance" | 0 |
-| "Intel Lab Data" + "122.153" | 0 |
+| Kata kunci | 2020–2025 | 2026 |
+|---|---:|---:|
+| "Intel Berkeley" + Butterworth | 1 (artikel survei) | 0 |
+| "Intel Lab" + motes + Butterworth | 0 | 0 |
+| "Mica2Dot" + Butterworth | 0 | 0 |
+| "Intel Berkeley" + "Allan variance" | 0 | 0 |
+| "Intel Lab Data" + "122.153" | 0 | 0 |
 
-Indeks ini tidak mencakup semua paper, terutama yang berbayar. Pesaing terdekat yang harus dikutip:
+Penelusuran serupa dengan kata "noise" menemukan Liesegang dkk. dan Kharkovskii dkk., sehingga Gap 1 dipersempit. Indeks ini tidak mencakup semua paper, terutama yang berbayar.
+
+Pesaing terdekat lain yang harus dikutip:
 
 - [Zhang A. dkk. (2024)](https://doi.org/10.1145/3698821) menguji penghalus EWMA pada suhu Intel Lab, tetapi untuk nilai yang diganti acak, bukan noise sensor.
 - [Antczakowa & Ciołek (2025)](https://doi.org/10.64972/jaat.2025v3.203p15e:188-202) memakai graph neural network untuk denoising. Indeks teksnya memuat Intel Berkeley, Kalman, dan wavelet, tetapi tidak memuat MA atau Butterworth.
 - [Zhebka dkk. (2025)](https://ceur-ws.org/Vol-4004/paper13.pdf) menguji suhu ruangan dengan noise buatan, dengan pembanding median dan Kalman.
 - [Sharifi dkk. (2022)](https://doi.org/10.5194/nhess-22-411-2022) memvariasikan enam tingkat noise, untuk data longsor.
+- [Kangethe dkk. (2026)](https://arxiv.org/abs/2607.19590) menambahkan noise σ 0,2–2 °C ke suhu Intel Lab. Rentangnya merujuk literatur WSN umum.
+- [STGen (2026)](https://doi.org/10.3390/jsan15040063) mengalibrasi model suhu sintetis dengan 1,8 juta bacaan Intel Lab. Isinya belum terbaca, jadi perlu dicek apakah ia melaporkan besar noise.
 
-**Jangan diklaim sebagai baru:** efek tepi, perbandingan MA dengan Butterworth secara umum, penyamaan cutoff, variasi tingkat noise, penambahan noise Gaussian ke Intel Lab, pemilihan jendela lewat Allan variance, serta hubungan tegangan rendah dengan data rusak.
+**Jangan diklaim sebagai baru:** menaksir noise Intel Lab dari datanya, efek tepi, perbandingan MA dengan Butterworth secara umum, penyamaan cutoff, variasi tingkat noise, penambahan noise Gaussian ke Intel Lab, pemilihan jendela lewat Allan variance, serta hubungan tegangan rendah dengan data rusak.
 
 ## Usulan arah paper
 
@@ -120,7 +135,7 @@ Indeks ini tidak mencakup semua paper, terutama yang berbayar. Pesaing terdekat 
 
 **Pertanyaan penelitian**
 
-1. Berapa besar noise asli suhu Intel Lab, dan seberapa jauh dari noise yang dipakai paper terdahulu?
+1. Berapa noise tiap sensor Intel Lab setelah perubahan suhu dipisahkan, dan seberapa jauh dari asumsi serta taksiran paper terdahulu?
 2. Bagaimana parameter optimum berubah dari σ 0,01 sampai 2 °C?
 3. Berapa selisih MA–Butterworth yang tersisa setelah kebijakan tepi dan bandwidth −3 dB disamakan?
 4. Bisakah parameter tiap sensor diprediksi tanpa ground truth?
@@ -129,6 +144,7 @@ Indeks ini tidak mencakup semua paper, terutama yang berbayar. Pesaing terdekat 
 
 | Eksperimen | Alasan |
 |---|---|
+| Beberapa penaksir noise dibandingkan (selisih, Allan variance, sisa 45 menit) | klaim utama bergantung pada angka ini |
 | Sapuan σ dengan minimal 30 ulangan | uji awal baru memakai 10 |
 | Bandwidth −3 dB disamakan | di uji awal optimumnya sudah berdekatan (MA-41: 3,5×10⁻⁴ Hz; Butterworth: 3,2×10⁻⁴ Hz) |
 | Noise berkorelasi dan kuantisasi | noise sensor belum tentu Gaussian putih |
@@ -146,13 +162,14 @@ Indeks ini tidak mencakup semua paper, terutama yang berbayar. Pesaing terdekat 
 
 ## Paper yang belum bisa dibaca penuh
 
-Kirimkan PDF-nya jika Anda punya akses. Empat baris pertama paling menentukan karena bisa mengubah klaim di atas.
+Kirimkan PDF-nya jika Anda punya akses. Lima baris pertama paling menentukan karena bisa mengubah klaim di atas.
 
 | Paper | Kenapa penting | Kendala |
 |---|---|---|
+| [STGen (2026)](https://doi.org/10.3390/jsan15040063) | model suhu dikalibrasi dari Intel Lab | akses terbuka, unduhan otomatis ditolak |
 | [Antczakowa & Ciołek (2025)](https://doi.org/10.64972/jaat.2025v3.203p15e:188-202) | denoising pada Intel Lab | akses terbuka, koneksi ditutup situs |
-| [Njoya dkk. (2022)](https://doi.org/10.1109/access.2022.3213671) | Intel Lab, memuat istilah *smoothing* dan *moving average* | akses terbuka di IEEE Xplore, belum dibuka |
-| [Tay (2021)](https://doi.org/10.1016/j.sigpro.2021.108302) dan [Tay & Jiang (2021)](https://doi.org/10.1109/tcsii.2020.3017800) | denoising jaringan sensor, dataset belum diketahui | berbayar |
+| [Njoya dkk. (2022)](https://doi.org/10.1109/access.2022.3213671) | Intel Lab, memuat istilah *smoothing* dan *moving average* | akses terbuka, unduhan otomatis ditolak IEEE |
+| [Tay (2021)](https://doi.org/10.1016/j.sigpro.2021.108302) dan [Tay & Jiang (2021)](https://doi.org/10.1109/tcsii.2020.3017800) | denoising jaringan sensor, dataset belum diketahui | berbayar, versi penulis di Figshare masih diembargo |
 | [Ganev dkk. (2024)](https://doi.org/10.1109/electronica63645.2024.11146194) | pengukuran noise sensor suhu murah | berbayar |
 | [Rosero-Montalvo dkk. (2022)](https://doi.org/10.3390/info13050241) | Butterworth untuk sensor IoT | akses terbuka, unduhan otomatis ditolak |
 | [Purnamasari dkk. (2021)](https://doi.org/10.1051/e3sconf/202132802007) | MA pada data suhu | akses terbuka, unduhan otomatis ditolak |
@@ -160,12 +177,13 @@ Kirimkan PDF-nya jika Anda punya akses. Empat baris pertama paling menentukan ka
 | [Maddipatla & Brennan (2024)](https://doi.org/10.23919/acc60939.2024.10644319) | jendela MA dari Allan variance | akses terbuka, koneksi ditutup situs |
 | [Seba dkk. (2024)](https://doi.org/10.1007/s42452-024-05633-7) | fault buatan pada Intel Lab | akses terbuka, unduhan otomatis ditolak |
 | [Liu dkk. (2022)](https://doi.org/10.1016/j.applthermaleng.2021.117630) | perbandingan enam filter pada parameter optimumnya | berbayar |
+| [Gupta dkk. (2027, sudah terbit daring)](https://doi.org/10.1016/j.array.2026.101613) | kalibrasi mandiri diuji pada Intel Lab | akses terbuka, situs belum dibuka |
 
 ## Cara pencarian dan batasannya
 
-- **Sumber:** Consensus (empat pencarian, 360 entri sebelum duplikat dibuang), pencarian web, arXiv, dan OpenAlex, dibatasi 2020–2025. Karya di luar rentang itu hanya dipakai sebagai latar.
+- **Sumber:** Consensus (empat pencarian, 360 entri sebelum duplikat dibuang), pencarian web, arXiv, dan OpenAlex, dibatasi 2020–2025. Terbitan setelahnya dicek hanya untuk mencari pesaing baru. Karya sebelum 2020 hanya dipakai sebagai latar.
 - **Full text:** diambil dari sumber legal, yaitu PubMed Central, arXiv, situs penerbit akses terbuka, dan repositori penulis.
 - **Batasan:** ini penelusuran terarah, bukan tinjauan sistematis PRISMA. "Belum ditemukan" berlaku untuk sumber di atas. Scopus, IEEE Xplore, dan ScienceDirect belum ditelusuri langsung.
 - **Uji awal:** semua angka berasal dari `pilot_gap.py` dan tersimpan di `pilot_gap.json`, dengan noise Gaussian putih.
-- **Matriks lengkap:** `matriks_literatur.csv` memuat 39 paper dengan status baca, data, metode, noise, dan penanganan tepi. `referensi.bib` memuat sitasinya, dengan metadata dari Crossref dan arXiv.
+- **Matriks lengkap:** `matriks_literatur.csv` memuat 48 paper dengan status baca, data, metode, noise, dan penanganan tepi. `referensi.bib` memuat sitasinya, dengan metadata dari Crossref dan arXiv.
 - **Bantuan AI:** penelusuran, pembacaan, dan uji awal dikerjakan dengan bantuan AI. Periksa kembali kutipan penting, dan cantumkan penggunaan AI sesuai aturan jurnal tujuan.

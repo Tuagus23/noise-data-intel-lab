@@ -1,6 +1,6 @@
 """Pilot untuk analisis gap: noise asli, parameter terbaik, kebijakan tepi, dan kode ADC.
 
-Jalankan dari folder utama proyek (sekitar 20 detik):
+Jalankan dari folder utama proyek (sekitar 15 detik):
 
     python paper/pilot_gap.py
 
@@ -127,6 +127,13 @@ def load_references() -> dict[int, np.ndarray]:
     return {mote: np.array(values) for mote, values in series.items()}
 
 
+def moving_mean_residual(seconds: np.ndarray, values: np.ndarray) -> float:
+    """Noise menurut Liesegang dkk. (2021): bacaan tiap interval 900 s dikurangi rata-rata jendela 2700 s di sekitarnya."""
+    slots = (seconds // 900).astype(int)
+    residuals = [values[slots == slot] - values[np.abs(slots - slot) <= 1].mean() for slot in range(1, slots[-1])]
+    return math.sqrt(np.mean(np.concatenate(residuals) ** 2))
+
+
 def noise_floor() -> dict:
     """Noise asli dari bacaan mentah (sebelum resampling) pada segmen terpanjang tiap mote."""
     _, observations, *_ = IntelLabDataset(CONFIG, ROOT / CONFIG["dataset_file"]).load_all_sensor_temperatures()
@@ -143,6 +150,10 @@ def noise_floor() -> dict:
             usable = np.lib.stride_tricks.sliding_window_view(regular, order).all(axis=1)
             estimates[f"selisih_orde_{order}"].append(math.sqrt(np.mean(np.diff(values, order)[usable] ** 2) / gain))
         estimates["porsi_selisih_lebih_0p1"].append(float(np.mean(np.abs(np.diff(values)[regular]) > 0.1)))
+        if seconds[-1] >= 3 * 900:
+            residual = moving_mean_residual(seconds, values)
+            estimates["sisa_rata_rata_45_menit"].append(residual)
+            estimates["porsi_varians_sisa_dari_noise_orde_2"].append((estimates["selisih_orde_2"][-1] / residual) ** 2)
     return {name: summarize(values) for name, values in estimates.items()}
 
 
