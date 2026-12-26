@@ -107,7 +107,7 @@ function SweepTable({ rows }: { rows: IntelLabData["parameterSweep"] }) {
         <table className="data-table sweep-table">
           <thead><tr><th>Konfigurasi</th><th>RMSE rata-rata <span>(°C)</span></th><th>SD RMSE</th><th>SNR rata-rata <span>(dB)</span></th><th>Retensi perubahan</th></tr></thead>
           <tbody>{results.map((row) => <tr key={row.configuration}>
-            <td>{row.method === "Moving Average" ? `Moving Average · ${row.windowSamples} sampel` : `Butterworth · orde ${row.order} · ${formatNumber(row.cutoffHz, 3)} Hz`}</td>
+            <td>{row.method === "Moving Average" ? `Moving Average · ${row.windowSamples} sampel` : `Butterworth · orde ${row.order} · ${formatNumber(row.cutoffHz, 4)} Hz`}</td>
             <td>{formatNumber(row.meanRmseC, 3)}</td><td>{formatNumber(row.stdRmseC, 4)}</td><td>{formatNumber(row.meanSnrDb, 2)}</td><td>{formatNumber(row.meanChangeRetentionPct, 1)}%</td>
           </tr>)}</tbody>
         </table>
