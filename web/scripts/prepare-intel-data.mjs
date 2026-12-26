@@ -29,6 +29,7 @@ const qualityRows = parseCsv(await readFile(path.join(outputs, "data_quality_by_
 const metricRows = parseCsv(await readFile(path.join(outputs, "per_sensor_metrics.csv"), "utf8"));
 const summaryRows = parseCsv(await readFile(path.join(outputs, "metrics.csv"), "utf8"));
 const sweepRows = parseCsv(await readFile(path.join(outputs, "parameter_sweep_summary.csv"), "utf8"));
+const edgeRows = parseCsv(await readFile(path.join(outputs, "parameter_sweep_edge_effect.csv"), "utf8"));
 const seriesRows = parseCsv(await readFile(path.join(outputs, "filtered_all_sensors.csv"), "utf8"));
 
 const metricsById = new Map(metricRows.map((row) => [Number(row.mote_id), row]));
@@ -156,6 +157,17 @@ const payload = {
     stdSnrDb: numberOrNull(row.std_between_trials_snr_db),
     meanChangeRmseC: numberOrNull(row.mean_change_rmse_c_per_sample),
     meanChangeRetentionPct: numberOrNull(row.mean_change_retention_pct),
+  })),
+  edgeEffect: edgeRows.map((row) => ({
+    method: row.method,
+    windowSamples: numberOrNull(row.window_samples),
+    order: numberOrNull(row.order),
+    cutoffHz: numberOrNull(row.cutoff_hz),
+    sensors: Number(row.sensors_per_trial),
+    minSegmentSamples: Number(row.min_segment_samples),
+    samplesPerEnd: Number(row.samples_per_end),
+    meanRmseWholeC: Number(row.mean_rmse_whole_c),
+    meanRmseMiddleC: Number(row.mean_rmse_middle_c),
   })),
 };
 

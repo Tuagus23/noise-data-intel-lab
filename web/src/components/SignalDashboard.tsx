@@ -12,7 +12,7 @@ import { SignalFlowDiagram } from "@/components/SignalFlowDiagram";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { ErrorPlot, FilterMethodPreview, RawComparisonChart, SignalPlot, signalSeries, type ChartSeriesKey } from "@/components/SignalCharts";
 import { formatDate, formatElapsed, formatNumber, integerFormat } from "@/lib/format";
-import { loadIntelLabData, type IntelLabData, type IntelSensor } from "@/lib/intel-data";
+import { loadIntelLabData, type EdgeEffectRow, type IntelLabData, type IntelSensor, type SweepRow } from "@/lib/intel-data";
 import { availableSamples, DEFAULT_PARAMETERS, runSimulation, type SimulationParameters, type SimulationResult } from "@/lib/simulation";
 
 type SavedRun = {
@@ -96,18 +96,43 @@ function SensorQualityTable({ sensors }: { sensors: IntelSensor[] }) {
   );
 }
 
-function SweepTable({ rows }: { rows: IntelLabData["parameterSweep"] }) {
+function configurationLabel(row: Pick<SweepRow, "method" | "windowSamples" | "order" | "cutoffHz">) {
+  return row.method === "Moving Average" ? `Moving Average · ${row.windowSamples} sampel` : `Butterworth · orde ${row.order} · ${formatNumber(row.cutoffHz, 4)} Hz`;
+}
+
+/** Konfigurasi terbaik dari tiap metode, diurutkan dari RMSE terendah. */
+function bestPerMethod(rows: EdgeEffectRow[], key: "meanRmseWholeC" | "meanRmseMiddleC") {
+  return ["Moving Average", "Butterworth"]
+    .flatMap((method) => rows.filter((row) => row.method === method).sort((left, right) => left[key] - right[key]).slice(0, 1))
+    .sort((left, right) => left[key] - right[key]);
+}
+
+function EdgeEffectNote({ rows }: { rows: EdgeEffectRow[] }) {
+  const [whole] = bestPerMethod(rows, "meanRmseWholeC");
+  const [middle, runnerUp] = bestPerMethod(rows, "meanRmseMiddleC");
+  if (!runnerUp) return null;
+  return (
+    <p className="reading-rule">
+      <strong>Catatan ujung sinyal:</strong> RMSE di tabel ini mencakup awal dan akhir sinyal, saat filter tidak punya data di salah satu sisi.{" "}
+      {whole.method === middle.method ? "Urutan metode terbaik tidak berubah tanpa bagian itu." : `Keunggulan ${whole.method} berasal dari bagian itu.`}{" "}
+      Jika {middle.samplesPerEnd} sampel di tiap ujung tidak dihitung, {configurationLabel(middle)} paling dekat ke referensi: RMSE {formatNumber(middle.meanRmseMiddleC, 3)} °C, dibanding {formatNumber(runnerUp.meanRmseMiddleC, 3)} °C untuk {configurationLabel(runnerUp)}. Uji ini memakai {middle.sensors} sensor dengan minimal {middle.minSegmentSamples} sampel.
+    </p>
+  );
+}
+
+function SweepTable({ rows, edgeRows }: { rows: SweepRow[]; edgeRows: EdgeEffectRow[] }) {
   const results = rows.filter((row) => row.method !== "Noisy baseline");
   return (
     <details className="sweep-details">
       <summary>Lihat uji parameter dan 30 ulangan noise</summary>
       <p>Setiap konfigurasi diuji memakai 30 seed berbeda. RMSE dan SNR dirata-ratakan pada 53 sensor per ulangan; simpangan baku menunjukkan variasi antarulangan. Pilihan di bawah ini bukan pemenang tunggal: baca akurasi bersama retensi perubahan.</p>
+      <EdgeEffectNote rows={edgeRows} />
       <div className="table-wrap">
         <p className="table-scroll-hint">Geser tabel untuk melihat semua kolom.</p>
         <table className="data-table sweep-table">
           <thead><tr><th>Konfigurasi</th><th>RMSE rata-rata <span>(°C)</span></th><th>SD RMSE</th><th>SNR rata-rata <span>(dB)</span></th><th>Retensi perubahan</th></tr></thead>
           <tbody>{results.map((row) => <tr key={row.configuration}>
-            <td>{row.method === "Moving Average" ? `Moving Average · ${row.windowSamples} sampel` : `Butterworth · orde ${row.order} · ${formatNumber(row.cutoffHz, 4)} Hz`}</td>
+            <td>{configurationLabel(row)}</td>
             <td>{formatNumber(row.meanRmseC, 3)}</td><td>{formatNumber(row.stdRmseC, 4)}</td><td>{formatNumber(row.meanSnrDb, 2)}</td><td>{formatNumber(row.meanChangeRetentionPct, 1)}%</td>
           </tr>)}</tbody>
         </table>
@@ -552,7 +577,7 @@ function DashboardContent() {
               <div className="aggregate-reading"><ArrowDownRight size={16} /><p>Dengan pengaturan default, Butterworth menghasilkan RMSE rata-rata {formatNumber(butterSummary?.meanRmseC, 3)} °C dan SNR {formatNumber(butterSummary?.meanSnrDb, 2)} dB. Moving Average: {formatNumber(averageSummary?.meanRmseC, 3)} °C dan {formatNumber(averageSummary?.meanSnrDb, 2)} dB.</p></div>
             </motion.div>
           </div>
-          <SweepTable rows={data.parameterSweep} />
+          <SweepTable rows={data.parameterSweep} edgeRows={data.edgeEffect} />
         </InfoSection>
 
         {profile?.role === "super_admin" && client && user && <InfoSection id="admin" title="Ruang kerja super admin" copy="Pengelolaan akun dan audit simulasi lintas pengguna.">

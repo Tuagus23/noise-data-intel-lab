@@ -67,6 +67,14 @@ export type SweepRow = {
   meanChangeRetentionPct: number | null;
 };
 
+export type EdgeEffectRow = Pick<SweepRow, "method" | "windowSamples" | "order" | "cutoffHz"> & {
+  sensors: number;
+  minSegmentSamples: number;
+  samplesPerEnd: number;
+  meanRmseWholeC: number;
+  meanRmseMiddleC: number;
+};
+
 export type IntelLabData = {
   metadata: {
     dataset: string;
@@ -86,6 +94,7 @@ export type IntelLabData = {
   sensors: IntelSensor[];
   summaries: SummaryRow[];
   parameterSweep: SweepRow[];
+  edgeEffect: EdgeEffectRow[];
 };
 
 export async function loadIntelLabData(): Promise<IntelLabData> {
