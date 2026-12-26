@@ -59,6 +59,18 @@ Angka `rata-rata ± SD` di bawah merangkum 30 nilai rata-rata lintas sensor (bob
 
 RMSE terendah pada grid ini berasal dari `MA_window_41` (RMSE 0.1098 °C; SNR 16.78 dB), tetapi gain perubahan hanya 15.0% (korelasi perubahan 0.151). Gain tertinggi adalah `Butterworth_order_4_cutoff_0.01Hz` (77.5%; RMSE 0.3817 °C; korelasi perubahan 0.048). Ini menunjukkan kompromi; gain tinggi sendiri tidak menjamin perubahan mengikuti polanya. Angka ini menguji rentang parameter yang dicantumkan; tidak otomatis membuktikan ada satu konfigurasi terbaik untuk semua sensor. `parameter_sweep_summary.csv` memuat seluruh angka, `parameter_sweep_trials.csv` memuat hasil rata-rata tiap ulangan, dan `parameter_sweep_per_sensor.csv` memuat rincian per sensor.
 
+### Pengaruh ujung sinyal
+
+Di awal dan akhir sinyal, filter tidak punya data di salah satu sisi, sehingga kekurangannya diisi dari sampel tepi yang ber-noise. Untuk melihat pengaruhnya, RMSE dihitung terpisah untuk 60 sampel pertama dan terakhir (sekitar 31 menit di tiap ujung) dan untuk bagian tengahnya. Uji ini memakai 50 sensor yang segmennya minimal 300 sampel, jadi angka seluruh sinyal di sini bisa sedikit berbeda dari tabel sebelumnya. Angka adalah rata-rata lintas sensor dan 30 ulangan.
+
+| Konfigurasi terbaik tiap metode | RMSE seluruh sinyal (°C) | RMSE bagian tengah (°C) | RMSE kedua ujung (°C) |
+|---|---:|---:|---:|
+| MA_window_41 | 0.1092 | 0.1018 | 0.1320 |
+| Butterworth_order_2_cutoff_0.0005Hz | 0.1113 | 0.0982 | 0.1517 |
+| Butterworth_order_2_cutoff_0.0004Hz | 0.1122 | 0.0969 | 0.1567 |
+
+Pada seluruh sinyal, `MA_window_41` lebih rendah daripada `Butterworth_order_2_cutoff_0.0005Hz` di 28 dari 30 ulangan. Pada bagian tengah, `Butterworth_order_2_cutoff_0.0004Hz` lebih rendah daripada `MA_window_41` di 30 dari 30 ulangan. Jadi keunggulan Moving Average pada seluruh sinyal berasal dari ujung sinyal; di bagian tengah, Butterworth lebih dekat ke referensi. `parameter_sweep_edge_effect.csv` memuat angka untuk semua konfigurasi.
+
 ## Audit kualitas data dan pembersihan
 
 | Pemeriksaan | Hasil |
@@ -177,6 +189,7 @@ Eksperimen bersifat offline. Tiap sensor memakai run terpanjangnya sendiri, sehi
 - `parameter_sweep_summary.csv`: rata-rata dan simpangan baku antarulangan Monte Carlo untuk setiap konfigurasi.
 - `parameter_sweep_trials.csv`: metrik rata-rata lintas sensor pada setiap ulangan.
 - `parameter_sweep_per_sensor.csv`: metrik rinci setiap sensor, konfigurasi, dan ulangan.
+- `parameter_sweep_edge_effect.csv`: RMSE seluruh sinyal, bagian tengah, dan kedua ujung untuk setiap konfigurasi.
 - `data_quality_by_sensor.csv`: jumlah/persentase suhu valid dan luar-batas, rentang nilai mentah, serta cakupan segmen per sensor.
 - `temperature_out_of_range_distribution.csv`: frekuensi setiap nilai suhu numerik yang berada di luar batas.
 - `preprocessing_comparison_mote_2.png`: perbandingan pengukuran mentah, nilai yang ditandai luar-batas, dan hasil resampling/interpolasi.

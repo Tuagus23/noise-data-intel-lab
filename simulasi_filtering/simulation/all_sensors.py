@@ -375,7 +375,7 @@ def write_all_sensor_outputs(config: dict[str, Any], dataset_path: Path, output_
             cutoff_hz=float(butter_config["cutoff_hz"]), x_max=nyquist,
         )
 
-    sweep_summary = run_parameter_sweep(config, processed, output_dir)
-    report = make_all_sensor_report(config, summary_log, summary_rows, per_sensor_rows, sweep_summary)
+    sweep_summary, edge_summary = run_parameter_sweep(config, processed, output_dir)
+    report = make_all_sensor_report(config, summary_log, summary_rows, per_sensor_rows, sweep_summary, edge_summary)
     (output_dir / "laporan_eksperimen.md").write_text(report, encoding="utf-8")
     return summary_log
