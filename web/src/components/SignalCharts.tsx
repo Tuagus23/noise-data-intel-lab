@@ -70,6 +70,63 @@ export function SignalPlot({
   );
 }
 
+export function FilterMethodPreview({
+  points,
+  method,
+  moteId,
+}: {
+  points: SignalPoint[];
+  method: "movingAverage" | "butterworth";
+  moteId: number;
+}) {
+  if (!points.length) return <div className="plot-empty">Belum ada sampel untuk ditampilkan.</div>;
+
+  const chartPoints = points;
+  const width = 640;
+  const height = 176;
+  const left = 42;
+  const right = 10;
+  const top = 10;
+  const bottom = 26;
+  const values = chartPoints.flatMap((point) => [point.reference, point.noisy, point[method]]);
+  const min = Math.floor(Math.min(...values) * 2) / 2 - 0.25;
+  const max = Math.ceil(Math.max(...values) * 2) / 2 + 0.25;
+  const innerWidth = width - left - right;
+  const innerHeight = height - top - bottom;
+  const x = (index: number) => left + scale(index, 0, Math.max(chartPoints.length - 1, 1), innerWidth);
+  const y = (value: number) => top + innerHeight - scale(value, min, max, innerHeight);
+  const ticks = [min, (min + max) / 2, max];
+  const filterLabel = method === "movingAverage" ? "Moving Average" : "Butterworth";
+  const filterColor = method === "movingAverage" ? "#258e83" : "#4d6095";
+
+  return (
+    <figure className="filter-preview">
+      <figcaption className="filter-preview-heading">
+        <strong>Contoh keluaran · Mote {moteId}</strong>
+        <span>Seluruh {chartPoints.length} sampel pada mote ini</span>
+      </figcaption>
+      <svg className="filter-preview-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Perbandingan suhu referensi, noisy, dan ${filterLabel} untuk Mote ${moteId}`}>
+        <title>{filterLabel} dibandingkan dengan noisy dan referensi, Mote {moteId}</title>
+        {ticks.map((tick, index) => <g key={index}>
+          <line x1={left} x2={width - right} y1={y(tick)} y2={y(tick)} className="chart-gridline" />
+          <text x={left - 6} y={y(tick) + 3} textAnchor="end" className="filter-preview-label">{formatNumber(tick, 1)}°</text>
+        </g>)}
+        <line x1={left} x2={width - right} y1={height - bottom} y2={height - bottom} className="chart-axis" />
+        <path d={linePath(chartPoints.map((point) => point.noisy), x, y)} fill="none" stroke="#c77729" strokeWidth="1.25" strokeDasharray="4 4" opacity=".78" vectorEffect="non-scaling-stroke" />
+        <path d={linePath(chartPoints.map((point) => point.reference), x, y)} fill="none" stroke="#166e63" strokeWidth="1.6" opacity=".88" vectorEffect="non-scaling-stroke" />
+        <path d={linePath(chartPoints.map((point) => point[method]), x, y)} fill="none" stroke={filterColor} strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+        <text x={left} y={height - 7} className="filter-preview-label">sampel 1</text>
+        <text x={width - right} y={height - 7} textAnchor="end" className="filter-preview-label">sampel {chartPoints.length}</text>
+      </svg>
+      <div className="filter-preview-legend" aria-label="Keterangan garis grafik">
+        <span><i className="preview-line reference" />Referensi</span>
+        <span><i className="preview-line noisy" />Noisy</span>
+        <span><i className="preview-line output" style={{ backgroundColor: filterColor }} />{filterLabel}</span>
+      </div>
+    </figure>
+  );
+}
+
 export function RawComparisonChart({ points, rawPoints }: { points: SensorPoint[]; rawPoints: RawPoint[] }) {
   const width = 940;
   const height = 250;

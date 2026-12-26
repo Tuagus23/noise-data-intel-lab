@@ -5,3 +5,8 @@ __pycache__/
 *$py.class
 .DS_Store
 Thumbs.db
+
+# tool scratch output
+supabase/.temp/
+*.inspect.ndjson
+.impeccable/review/
