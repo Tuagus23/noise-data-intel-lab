@@ -23,6 +23,8 @@ type SavedRun = {
   created_at: string;
 };
 
+type SavedRunsStatus = "loading" | "ready" | "error";
+
 const methodRows = [
   { key: "noisy", label: "Sinyal noisy", className: "method-noisy" },
   { key: "movingAverage", label: "Moving Average", className: "method-average" },
@@ -105,7 +107,7 @@ function SweepTable({ rows }: { rows: IntelLabData["parameterSweep"] }) {
         <table className="data-table sweep-table">
           <thead><tr><th>Konfigurasi</th><th>RMSE rata-rata <span>(°C)</span></th><th>SD RMSE</th><th>SNR rata-rata <span>(dB)</span></th><th>Retensi perubahan</th></tr></thead>
           <tbody>{results.map((row) => <tr key={row.configuration}>
-            <td>{row.method === "Moving Average" ? `Moving Average · ${row.windowSamples} sampel` : `Butterworth · orde ${row.order} · ${formatNumber(row.cutoffHz, 3)} Hz`}</td>
+            <td>{row.method === "Moving Average" ? `Moving Average · ${row.windowSamples} sampel` : `Butterworth · orde ${row.order} · ${formatNumber(row.cutoffHz, 4)} Hz`}</td>
             <td>{formatNumber(row.meanRmseC, 3)}</td><td>{formatNumber(row.stdRmseC, 4)}</td><td>{formatNumber(row.meanSnrDb, 2)}</td><td>{formatNumber(row.meanChangeRetentionPct, 1)}%</td>
           </tr>)}</tbody>
         </table>
@@ -190,6 +192,7 @@ function SimulationControls({
   userEmail,
   onSave,
   savedRuns,
+  savedRunsStatus,
   saveName,
   onSaveName,
   saveState,
@@ -202,6 +205,7 @@ function SimulationControls({
   userEmail?: string;
   onSave: () => void;
   savedRuns: SavedRun[];
+  savedRunsStatus: SavedRunsStatus;
   saveName: string;
   onSaveName: (value: string) => void;
   saveState: { message: string; isError: boolean };
@@ -227,8 +231,12 @@ function SimulationControls({
         {saveState.message && <p className={saveState.isError ? "form-error" : "form-success"} role="status">{saveState.message}</p>}
       </div>
       <div className="saved-run-list">
-        <div className="saved-run-heading"><strong>Riwayat akun</strong>{userEmail && <span>{savedRuns.length} terbaru</span>}</div>
-        {!userEmail ? <p>Masuk untuk melihat simulasi yang pernah disimpan.</p> : savedRuns.length === 0 ? <p>Belum ada simulasi tersimpan. Hasil pertama bisa disimpan di atas.</p> : savedRuns.map((run) => <button className="saved-run" key={run.id} onClick={() => onLoadRun(run)}>
+        <div className="saved-run-heading"><strong>Riwayat akun</strong>{userEmail && (savedRunsStatus === "ready" || savedRuns.length > 0) && <span>{savedRuns.length} terbaru</span>}</div>
+        {userEmail && savedRunsStatus === "error" && <p className="form-error" role="alert">Riwayat simulasi gagal dimuat. Periksa koneksi Anda, lalu muat ulang halaman.</p>}
+        {!userEmail && <p>Masuk untuk melihat simulasi yang pernah disimpan.</p>}
+        {userEmail && savedRunsStatus === "loading" && <p>Memuat riwayat simulasi…</p>}
+        {userEmail && savedRunsStatus === "ready" && savedRuns.length === 0 && <p>Belum ada simulasi tersimpan. Hasil pertama bisa disimpan di atas.</p>}
+        {savedRuns.map((run) => <button className="saved-run" key={run.id} onClick={() => onLoadRun(run)}>
           <span><strong>{run.name}</strong><small>{formatDate(run.created_at)} · Mote {String(run.parameters.moteId ?? "?")}</small></span><span className="saved-run-metric">{formatNumber(run.metrics.butterworth?.rmse, 3)}°</span>
         </button>)}
       </div>
@@ -275,6 +283,7 @@ function DashboardContent() {
   const [saveState, setSaveState] = useState({ message: "", isError: false });
   const [savedRuns, setSavedRuns] = useState<SavedRun[]>([]);
   const [savedRunsOwner, setSavedRunsOwner] = useState<string | null>(null);
+  const [savedRunsFailedFor, setSavedRunsFailedFor] = useState<string | null>(null);
   const [reloadRuns, setReloadRuns] = useState(0);
   const [activeSection, setActiveSection] = useState<DashboardSectionId>("simulasi");
 
@@ -330,11 +339,15 @@ function DashboardContent() {
   useEffect(() => {
     if (!client || !user) return;
     let active = true;
-    client.from("simulation_runs").select("id,name,parameters,metrics,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5).then(({ data: rows }) => {
-      if (active) {
-        setSavedRuns((rows ?? []) as SavedRun[]);
-        setSavedRunsOwner(user.id);
+    client.from("simulation_runs").select("id,name,parameters,metrics,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5).then(({ data: rows, error }) => {
+      if (!active) return;
+      if (error) {
+        setSavedRunsFailedFor(user.id);
+        return;
       }
+      setSavedRuns((rows ?? []) as SavedRun[]);
+      setSavedRunsOwner(user.id);
+      setSavedRunsFailedFor(null);
     });
     return () => { active = false; };
   }, [client, user, reloadRuns]);
@@ -350,6 +363,7 @@ function DashboardContent() {
   const rawReading = closestRawReading(pageSensor, sample.elapsedSeconds);
   const sensorsWithData = pageData.sensors.filter((entry) => entry.sampleCount > 0);
   const visibleSavedRuns = user && savedRunsOwner === user.id ? savedRuns : [];
+  const savedRunsStatus: SavedRunsStatus = user && savedRunsFailedFor === user.id ? "error" : user && savedRunsOwner === user.id ? "ready" : "loading";
   function changeParams(update: Partial<SimulationParameters>) {
     setParams((current) => {
       const next = { ...current, ...update };
@@ -439,6 +453,7 @@ function DashboardContent() {
               userEmail={user?.email}
               onSave={() => saveSimulation(pageResult, pageSensor.moteId, params, saveName)}
               savedRuns={visibleSavedRuns}
+              savedRunsStatus={savedRunsStatus}
               saveName={saveName}
               onSaveName={setSaveName}
               saveState={saveState}

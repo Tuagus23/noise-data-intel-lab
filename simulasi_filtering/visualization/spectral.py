@@ -55,7 +55,9 @@ def write_frequency_response_outputs(config: dict[str, Any], output_dir: Path) -
             writer.writerow([f"{float(frequency):.10f}", *(f"{value:.8f}" for value in values)])
 
     figure, (ma_axis, butter_axis) = plt.subplots(1, 2, figsize=(15, 6), sharey=True)
-    ma_colors = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
+    ma_colors: list[Any] = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
+    if len(ma_columns) > len(ma_colors):
+        ma_colors = [plt.get_cmap("viridis")(i / (len(ma_columns) - 1)) for i in range(len(ma_columns))]
     default_window = int(config["moving_average"]["window_samples"])
     for index, (window, name) in enumerate(ma_columns):
         magnitude_db = 20.0 * np.log10(np.maximum(responses[name], 1e-12))

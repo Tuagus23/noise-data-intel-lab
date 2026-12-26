@@ -21,6 +21,8 @@ Hasil terbaru disimpan ke `results_54/`. Folder `results/` adalah keluaran lama 
 python run_simulation.py --mote-id 2 --start 2004-03-14T00:00:00 --end 2004-03-15T00:00:00
 ```
 
+Proses dengan `--mote-id` disimpan ke folder terpisah, yaitu `results_54_mote_2/` untuk perintah di atas, sehingga hasil lengkap di `results_54/` tidak tertimpa. Gunakan `--output-dir` untuk memilih folder lain. Jika hanya memakai `--start` dan `--end` tanpa `--mote-id`, semua sensor tetap diproses dan hasilnya ditulis ke `results_54/`; tambahkan `--output-dir` bila hasil lengkap ingin dipertahankan.
+
 Tanpa argumen tersebut, skrip memakai seluruh rentang data untuk semua sensor. Parameter bisa diubah di `config.json`: batas suhu, interval sampling, batas interpolasi, panjang maksimum segmen, noise, dan pengaturan filter.
 
 ## Berkas proyek
@@ -95,13 +97,23 @@ RMSE adalah akar rata-rata kuadrat error dari referensi. SNR dalam dB memakai da
 
 ## Uji parameter dan cara membaca hasilnya
 
-Grid di `config.json` menguji Moving Average dengan jendela 3, 5, 7, dan 9 sampel; Butterworth dengan cutoff 0,001; 0,002; 0,003; 0,005; dan 0,01 Hz pada orde 2 dan 4. Nilai ini adalah rentang uji sensitivitas, bukan parameter yang sebelumnya telah terbukti paling cocok. Cutoff 0,003 Hz setara skala periode sekitar 333 detik; hasil eksperimen membantu mengukur dampaknya pada data yang tersedia.
+Grid di `config.json` menguji Moving Average dengan jendela 3, 5, 7, 9, 15, 21, 31, 41, 51, 71, dan 101 sampel; Butterworth dengan cutoff 0,0001; 0,0002; 0,0003; 0,0004; 0,0005; 0,0007; 0,001; 0,002; 0,003; 0,005; dan 0,01 Hz pada orde 2 dan 4. Nilai ini adalah rentang uji sensitivitas, bukan parameter yang sebelumnya telah terbukti paling cocok. Cutoff 0,003 Hz setara skala periode sekitar 333 detik; hasil eksperimen membantu mengukur dampaknya pada data yang tersedia.
 
 Selain RMSE dan SNR, laporan mencatat RMSE perubahan suhu antar-sampel, gain perubahan, dan korelasi perubahan. Gain 100% berarti perubahan referensi muncul dengan amplitudo yang sama pada keluaran; nilai lebih rendah berarti teredam, dan nilai lebih tinggi berarti diperkuat. Korelasi menunjukkan apakah polanya searah. Baca ketiganya bersama-sama. Simpangan baku pada `parameter_sweep_summary.csv` adalah variasi antar 30 nilai rata-rata lintas sensor, sehingga menunjukkan konsistensi hasil agregat terhadap realisasi noise.
 
 Analisis frekuensi memisahkan tiga hal. `filter_frequency_response.png` adalah respons teoretis koefisien filter pada frekuensi; untuk Butterworth, kurva menampilkan magnitudo efektif dua lintasan `filtfilt` (`|H|²`). `welch_psd_mote_2.png` adalah PSD empiris dari data memakai Hann periodik, segmen 128 sampel, overlap 64 sampel, mean per segmen dikurangi, lalu periodogram dirata-ratakan. Nilainya bersatuan °C²/Hz (ditampilkan dalam dB). `filter_error_mote_2.png` menunjukkan keluaran dikurangi referensi untuk melihat distorsi pada domain waktu. `frequency_domain_mote_2.png` yang lama tetap berupa spektrum amplitudo FFT, bukan PSD.
 
 Untuk bagian Butterworth orde 2, koefisien biquad memakai `k = tan(π fc / fs)`, `Q = 1/√2`, `D = 1 + k/Q + k²`, dan `a2 = (1 - k/Q + k²)/D`. Penyaringan maju-mundur mempertahankan fase nol.
+
+## Uji kesamaan filter Python dan web
+
+Moving Average dan Butterworth diimplementasikan dua kali: di `simulasi_filtering/filters/` dan di `web/src/lib/simulation.ts`. Uji berikut memberi sinyal tetap yang sama ke keduanya, tanpa pembangkit noise masing-masing, lalu membandingkan keluarannya sampel demi sampel. Jalankan dari folder utama proyek:
+
+```powershell
+python -m unittest discover -s tests -t . -v
+```
+
+Diperlukan NumPy dari `requirements.txt` dan Node.js 22.18 atau lebih baru di PATH; `npm install` tidak diperlukan. Toleransinya adalah selisih absolut 1e-9 °C per sampel (`TOLERANCE_C` di `tests/test_filter_parity.py`), cukup untuk pembulatan float64 tetapi jauh di bawah ketelitian data suhu.
 
 ## Dashboard web lokal
 

@@ -16,7 +16,7 @@ Tabel ini memakai satu deret noise per sensor untuk konfigurasi default. Nilai i
 
 ## Uji parameter dan Monte Carlo
 
-Uji ini membandingkan Moving Average dengan jendela 3, 5, 7, dan 9 sampel serta Butterworth dengan cutoff 0.001, 0.002, 0.003, 0.005, dan 0.01 Hz pada orde 2 dan 4. Simpangan baku noise tetap 0.5 °C. Setiap konfigurasi memakai data sensor dan noise yang sama dalam ulangan yang sama, sehingga perbandingan berpasangan; 30 ulangan memakai noise yang dibuat ulang dengan seed berbeda secara deterministik.
+Uji ini membandingkan Moving Average dengan jendela 3, 5, 7, 9, 15, 21, 31, 41, 51, 71, dan 101 sampel serta Butterworth dengan cutoff 0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0007, 0.001, 0.002, 0.003, 0.005, dan 0.01 Hz pada orde 2 dan 4. Simpangan baku noise tetap 0.5 °C. Setiap konfigurasi memakai data sensor dan noise yang sama dalam ulangan yang sama, sehingga perbandingan berpasangan; 30 ulangan memakai noise yang dibuat ulang dengan seed berbeda secara deterministik.
 
 Angka `rata-rata ± SD` di bawah merangkum 30 nilai rata-rata lintas sensor (bobot sama untuk tiap sensor). SD mengukur variasi antarulangan Monte Carlo pada rata-rata lintas sensor. RMSE dan error perubahan lebih kecil umumnya lebih baik. SNR lebih besar umumnya lebih baik. `gain perubahan` mengukur seberapa besar perubahan referensi antarsampel muncul searah pada hasil filter: 100% berarti gain sama, nilai di bawah 100% berarti teredam, dan di atas 100% berarti diperkuat. Korelasi perubahan menunjukkan kesesuaian arah/pola. Baca keduanya bersama RMSE perubahan.
 
@@ -27,18 +27,37 @@ Angka `rata-rata ± SD` di bawah merangkum 30 nilai rata-rata lintas sensor (bob
 | MA_window_5 | 53 | 0.2247 ± 0.0018 | 10.21 ± 0.07 | 0.1430 | 47.1% | 0.074 |
 | MA_window_7 | 53 | 0.1908 ± 0.0018 | 11.64 ± 0.08 | 0.1033 | 38.8% | 0.087 |
 | MA_window_9 | 53 | 0.1694 ± 0.0018 | 12.68 ± 0.09 | 0.0816 | 34.2% | 0.097 |
+| MA_window_15 | 53 | 0.1358 ± 0.0018 | 14.62 ± 0.11 | 0.0523 | 25.6% | 0.116 |
+| MA_window_21 | 53 | 0.1209 ± 0.0019 | 15.67 ± 0.13 | 0.0406 | 21.9% | 0.129 |
+| MA_window_31 | 53 | 0.1112 ± 0.0022 | 16.51 ± 0.16 | 0.0319 | 17.9% | 0.146 |
+| MA_window_41 | 53 | 0.1098 ± 0.0023 | 16.78 ± 0.17 | 0.0281 | 15.0% | 0.151 |
+| MA_window_51 | 53 | 0.1121 ± 0.0024 | 16.79 ± 0.18 | 0.0259 | 13.7% | 0.158 |
+| MA_window_71 | 53 | 0.1216 ± 0.0027 | 16.45 ± 0.20 | 0.0238 | 11.7% | 0.166 |
+| MA_window_101 | 53 | 0.1416 ± 0.0030 | 15.60 ± 0.22 | 0.0226 | 9.6% | 0.170 |
+| Butterworth_order_2_cutoff_0.0001Hz | 53 | 0.2322 ± 0.0085 | 12.10 ± 0.35 | 0.0215 | 6.5% | 0.208 |
+| Butterworth_order_2_cutoff_0.0002Hz | 53 | 0.1444 ± 0.0047 | 15.29 ± 0.26 | 0.0211 | 10.7% | 0.255 |
+| Butterworth_order_2_cutoff_0.0003Hz | 53 | 0.1207 ± 0.0038 | 16.34 ± 0.24 | 0.0209 | 13.6% | 0.275 |
+| Butterworth_order_2_cutoff_0.0004Hz | 53 | 0.1138 ± 0.0035 | 16.58 ± 0.23 | 0.0210 | 15.9% | 0.284 |
+| Butterworth_order_2_cutoff_0.0005Hz | 53 | 0.1128 ± 0.0032 | 16.49 ± 0.21 | 0.0212 | 17.9% | 0.287 |
+| Butterworth_order_2_cutoff_0.0007Hz | 53 | 0.1173 ± 0.0028 | 16.02 ± 0.17 | 0.0222 | 21.4% | 0.282 |
 | Butterworth_order_2_cutoff_0.001Hz | 53 | 0.1283 ± 0.0024 | 15.16 ± 0.14 | 0.0251 | 25.9% | 0.263 |
 | Butterworth_order_2_cutoff_0.002Hz | 53 | 0.1663 ± 0.0020 | 12.85 ± 0.10 | 0.0428 | 36.8% | 0.194 |
 | Butterworth_order_2_cutoff_0.003Hz | 53 | 0.2000 ± 0.0020 | 11.23 ± 0.09 | 0.0690 | 45.2% | 0.148 |
 | Butterworth_order_2_cutoff_0.005Hz | 53 | 0.2563 ± 0.0020 | 9.07 ± 0.07 | 0.1356 | 57.7% | 0.097 |
 | Butterworth_order_2_cutoff_0.01Hz | 53 | 0.3687 ± 0.0017 | 5.90 ± 0.04 | 0.3512 | 76.7% | 0.050 |
+| Butterworth_order_4_cutoff_0.0001Hz | 53 | 0.3135 ± 0.0137 | 10.14 ± 0.28 | 0.0217 | 5.6% | 0.177 |
+| Butterworth_order_4_cutoff_0.0002Hz | 53 | 0.1692 ± 0.0057 | 14.25 ± 0.25 | 0.0213 | 9.8% | 0.233 |
+| Butterworth_order_4_cutoff_0.0003Hz | 53 | 0.1283 ± 0.0040 | 15.89 ± 0.22 | 0.0211 | 13.1% | 0.259 |
+| Butterworth_order_4_cutoff_0.0004Hz | 53 | 0.1174 ± 0.0033 | 16.33 ± 0.20 | 0.0211 | 15.4% | 0.270 |
+| Butterworth_order_4_cutoff_0.0005Hz | 53 | 0.1151 ± 0.0030 | 16.33 ± 0.18 | 0.0213 | 17.2% | 0.275 |
+| Butterworth_order_4_cutoff_0.0007Hz | 53 | 0.1198 ± 0.0027 | 15.83 ± 0.16 | 0.0222 | 20.7% | 0.274 |
 | Butterworth_order_4_cutoff_0.001Hz | 53 | 0.1329 ± 0.0024 | 14.86 ± 0.14 | 0.0250 | 25.5% | 0.258 |
 | Butterworth_order_4_cutoff_0.002Hz | 53 | 0.1725 ± 0.0022 | 12.53 ± 0.11 | 0.0428 | 36.1% | 0.190 |
 | Butterworth_order_4_cutoff_0.003Hz | 53 | 0.2078 ± 0.0021 | 10.90 ± 0.09 | 0.0695 | 44.8% | 0.146 |
 | Butterworth_order_4_cutoff_0.005Hz | 53 | 0.2667 ± 0.0020 | 8.72 ± 0.06 | 0.1397 | 58.1% | 0.094 |
 | Butterworth_order_4_cutoff_0.01Hz | 53 | 0.3817 ± 0.0018 | 5.60 ± 0.04 | 0.3740 | 77.5% | 0.048 |
 
-RMSE terendah pada grid ini berasal dari `Butterworth_order_2_cutoff_0.001Hz` (RMSE 0.1283 °C; SNR 15.16 dB), tetapi gain perubahan hanya 25.9% (korelasi perubahan 0.263). Gain tertinggi adalah `Butterworth_order_4_cutoff_0.01Hz` (77.5%; RMSE 0.3817 °C; korelasi perubahan 0.048). Ini menunjukkan kompromi; gain tinggi sendiri tidak menjamin perubahan mengikuti polanya. Angka ini menguji rentang parameter yang dicantumkan; tidak otomatis membuktikan ada satu konfigurasi terbaik untuk semua sensor. `parameter_sweep_summary.csv` memuat seluruh angka, `parameter_sweep_trials.csv` memuat hasil rata-rata tiap ulangan, dan `parameter_sweep_per_sensor.csv` memuat rincian per sensor.
+RMSE terendah pada grid ini berasal dari `MA_window_41` (RMSE 0.1098 °C; SNR 16.78 dB), tetapi gain perubahan hanya 15.0% (korelasi perubahan 0.151). Gain tertinggi adalah `Butterworth_order_4_cutoff_0.01Hz` (77.5%; RMSE 0.3817 °C; korelasi perubahan 0.048). Ini menunjukkan kompromi; gain tinggi sendiri tidak menjamin perubahan mengikuti polanya. Angka ini menguji rentang parameter yang dicantumkan; tidak otomatis membuktikan ada satu konfigurasi terbaik untuk semua sensor. `parameter_sweep_summary.csv` memuat seluruh angka, `parameter_sweep_trials.csv` memuat hasil rata-rata tiap ulangan, dan `parameter_sweep_per_sensor.csv` memuat rincian per sensor.
 
 ## Audit kualitas data dan pembersihan
 
@@ -165,9 +184,9 @@ Eksperimen bersifat offline. Tiap sensor memakai run terpanjangnya sendiri, sehi
 - `welch_psd_mote_2.png` dan `welch_psd_mote_2.csv`: estimasi PSD Welch beserta nilai numeriknya.
 - `filter_error_mote_2.png` dan `filter_error_mote_2.csv`: error per sampel untuk sinyal noisy dan kedua filter terhadap referensi.
 - `reference_signal_mote_2.png`: grafik khusus sinyal referensi setelah preprocessing.
-- `reference_vs_noisy_all_motes.png`: panel perbandingan suhu referensi dan suhu setelah noise untuk semua mote 1–54.
-- `filter_comparisons/moving_average/mote_XX.png`: gambar tersendiri referensi dan Moving Average per mote.
-- `filter_comparisons/butterworth/mote_XX.png`: gambar tersendiri referensi dan Butterworth per mote.
+- `reference_vs_noisy_all_motes.png`: perbandingan suhu sebelum dan setelah noise dalam panel untuk seluruh mote.
+- `filter_comparisons/moving_average/mote_XX.png`: satu grafik referensi dan Moving Average per mote.
+- `filter_comparisons/butterworth/mote_XX.png`: satu grafik referensi dan Butterworth per mote.
 - `all_sensor_rmse.png`: perbandingan RMSE antar sensor.
 - `all_sensor_snr.png`: perbandingan SNR (dB) antar sinyal dan sensor; SNR lebih tinggi berarti error relatif lebih kecil menurut definisi proyek.
 - `all_sensor_signal_change.png`: RMSE perubahan dan retensi perubahan sinyal untuk setiap sensor.
