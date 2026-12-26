@@ -51,7 +51,7 @@ Hasil ukur dari bacaan mentah proyek, sebelum resampling:
 
 Cara 45 menit memberi angka 11 kali lebih besar daripada selisih orde 2. Hanya sekitar 2% variansnya berasal dari noise antarbacaan. Sisanya variasi lambat, yaitu perubahan suhu yang justru harus dipertahankan filter.
 
-Penaksir selisih punya batas: ia menangkap noise yang berubah antarbacaan, bukan drift atau bias kalibrasi. Selisih orde 1 juga masih memuat perubahan suhu nyata. [Alam dkk. (2020)](https://doi.org/10.3390/s20041011) memberi petunjuk searah: hanya 10% selisih antarbacaan berurutan yang lebih dari 0,1.
+Penaksir selisih punya batas: ia menangkap noise yang berubah antarbacaan, bukan drift atau bias kalibrasi. Selisih orde 1 juga masih memuat perubahan suhu nyata. [Alam dkk. (2020)](https://doi.org/10.3390/s20041011) mengutip petunjuk searah: di tiga sensor, hanya 10% selisih antarbacaan berurutan yang lebih dari 0,1.
 
 Pengaruhnya terhadap parameter terbaik, dengan tepi kedua filter disamakan (RMSE rata-rata 53 mote, 10 realisasi noise):
 
@@ -86,15 +86,14 @@ Di literatur, delapan paper yang dibaca penuh membandingkan filter pada deret wa
 
 - [Mishra dkk. (2025, HEXADWSN)](https://doi.org/10.3390/fi17110520) memakai MA 3 titik "untuk menghaluskan fluktuasi jangka pendek".
 - [Mishra dkk. (2025, Markov)](https://arxiv.org/abs/2511.00481) merata-ratakan data per jam dengan alasan serupa.
-- [Scholl dkk. (2023)](https://doi.org/10.3390/s23083798) menyebut MA sebagai kemungkinan lanjutan.
 
-Ketiganya tidak menguji apakah penghalusan itu membuang sinyal asli. Saya juga belum menemukan perbandingan MA dengan Butterworth pada dataset ini.
+Keduanya tidak menguji apakah penghalusan itu membuang sinyal asli. Saya juga belum menemukan perbandingan MA dengan Butterworth pada dataset ini. [Scholl dkk. (2023)](https://doi.org/10.3390/s23083798) menyarankan MA juga, tetapi untuk menghaluskan indikator kualitas data, bukan suhu.
 
 ### Gap 4. Pemilihan parameter tanpa ground truth belum diuji pada suhu WSN
 
 [Sadeghi & Behnia (2018)](https://arxiv.org/abs/1808.10489) menurunkan rumus jendela optimum. Untuk MA, jendela sebanding dengan σ^0,4 jika sinyalnya mulus. Pada data proyek pangkatnya 0,72 (median; kuartil 0,59–0,84), dan lebih dari 0,4 di semua 53 mote.
 
-[Haeri dkk. (2021)](https://doi.org/10.1109/lcsys.2020.3040111) memilih jendela dari Allan variance, tetapi hanya mengujinya pada sinyal sintetis. [Coraggio dkk. (2023)](https://doi.org/10.21203/rs.3.rs-3284948/v1) menguji Butterworth pada suhu air tanpa acuan bersih, lalu mengakui bahwa RMSE terhadap sinyal noisy menyesatkan.
+[Haeri dkk. (2021)](https://doi.org/10.1109/lcsys.2020.3040111) memilih jendela dari Allan variance, tetapi hanya mengujinya pada sinyal sintetis. [Coraggio dkk. (2023)](https://doi.org/10.21203/rs.3.rs-3284948/v1) menguji Butterworth pada suhu air tanpa acuan bersih, lalu menyimpulkan bahwa RMSE saja tidak cocok untuk memilih filter.
 
 Jendela optimum juga berbeda jauh antarsensor: 3 sampai 71 sampel pada σ 0,1 °C. Satu parameter untuk semua mote tidak memadai.
 
@@ -185,5 +184,5 @@ Kirimkan PDF-nya jika Anda punya akses. Lima baris pertama paling menentukan kar
 - **Full text:** diambil dari sumber legal, yaitu PubMed Central, arXiv, situs penerbit akses terbuka, dan repositori penulis.
 - **Batasan:** ini penelusuran terarah, bukan tinjauan sistematis PRISMA. "Belum ditemukan" berlaku untuk sumber di atas. Scopus, IEEE Xplore, dan ScienceDirect belum ditelusuri langsung.
 - **Uji awal:** semua angka berasal dari `pilot_gap.py` dan tersimpan di `pilot_gap.json`, dengan noise Gaussian putih.
-- **Matriks lengkap:** `matriks_literatur.csv` memuat 48 paper dengan status baca, data, metode, noise, dan penanganan tepi. `referensi.bib` memuat sitasinya, dengan metadata dari Crossref dan arXiv.
+- **Matriks lengkap:** `matriks_literatur.csv` memuat 48 paper dengan status baca, data, metode, noise, dan penanganan tepi. Untuk 32 paper yang dibaca, ada juga tautan versi yang dibaca dan bagian kuncinya. `referensi.bib` memuat sitasinya, dengan metadata dari Crossref dan arXiv.
 - **Bantuan AI:** penelusuran, pembacaan, dan uji awal dikerjakan dengan bantuan AI. Periksa kembali kutipan penting, dan cantumkan penggunaan AI sesuai aturan jurnal tujuan.
