@@ -1,0 +1,645 @@
+{
+  "noise_asli_c": {
+    "selisih_orde_1": {
+      "median": 0.018704544902242628,
+      "q1": 0.01029366914239749,
+      "q3": 0.028778148398441374,
+      "min": 0.005339651205837819,
+      "maks": 0.0941879616890575,
+      "jumlah_mote": 53
+    },
+    "selisih_orde_2": {
+      "median": 0.009902928555069822,
+      "q1": 0.007159166853319709,
+      "q3": 0.018390757524779085,
+      "min": 0.00361888983479284,
+      "maks": 0.0920404680717321,
+      "jumlah_mote": 53
+    },
+    "selisih_orde_3": {
+      "median": 0.008773683100699993,
+      "q1": 0.0070343072338980685,
+      "q3": 0.01959591624123096,
+      "min": 0.0026838405317758697,
+      "maks": 0.09339593197558994,
+      "jumlah_mote": 53
+    },
+    "porsi_selisih_lebih_0p1": {
+      "median": 0.0022222222222222222,
+      "q1": 0.0,
+      "q3": 0.0170316301703163,
+      "min": 0.0,
+      "maks": 0.38875305623471884,
+      "jumlah_mote": 53
+    }
+  },
+  "kode_adc": {
+    "baris_suhu_numerik": 2302918,
+    "baris_di_luar_kisi": 0,
+    "suhu_kode_penuh_c": 122.153,
+    "baris_kode_penuh": 370196,
+    "tegangan_saat_kode_penuh_v": {
+      "p5": 2.06222,
+      "median": 2.18353,
+      "p95": 2.30202
+    }
+  },
+  "sigma_sweep": {
+    "tepi_disamakan": {
+      "tabel": [
+        {
+          "sigma_c": 0.01,
+          "rmse_tanpa_filter": 0.010000669240024086,
+          "ma_terbaik": {
+            "jendela": 1,
+            "rmse": 0.010000669240024086,
+            "f_3db_hz": null
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.01,
+            "rmse": 0.009026766995053656,
+            "f_3db_hz": 0.008912567364516129
+          },
+          "rmse_ma41": 0.05692703743738651,
+          "rmse_butterworth_0p0005": 0.0491629752785625,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 44,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 51,
+          "mote_butterworth_0p0005_lebih_buruk": 49,
+          "jendela_optimum_per_mote": {
+            "median": 3.0,
+            "q1": 1.0,
+            "q3": 5.0,
+            "min": 1.0,
+            "maks": 9.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.02,
+          "rmse_tanpa_filter": 0.020001338480048172,
+          "ma_terbaik": {
+            "jendela": 3,
+            "rmse": 0.014577617134663082,
+            "f_3db_hz": 0.005008998946774194
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.005,
+            "rmse": 0.014093446781902438,
+            "f_3db_hz": 0.004124551367741936
+          },
+          "rmse_ma41": 0.05710122875104415,
+          "rmse_butterworth_0p0005": 0.04934525081621891,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 43,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 40,
+          "mote_butterworth_0p0005_lebih_buruk": 35,
+          "jendela_optimum_per_mote": {
+            "median": 5.0,
+            "q1": 3.0,
+            "q3": 9.0,
+            "min": 1.0,
+            "maks": 21.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.05,
+          "rmse_tanpa_filter": 0.05000334620012045,
+          "ma_terbaik": {
+            "jendela": 7,
+            "rmse": 0.02592718742535582,
+            "f_3db_hz": 0.0020595501274193553
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.003,
+            "rmse": 0.024908417032569425,
+            "f_3db_hz": 0.002431779341935484
+          },
+          "rmse_ma41": 0.058189601298638156,
+          "rmse_butterworth_0p0005": 0.050496003472414286,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 26,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 24,
+          "mote_butterworth_0p0005_lebih_buruk": 22,
+          "jendela_optimum_per_mote": {
+            "median": 9.0,
+            "q1": 5.0,
+            "q3": 15.0,
+            "min": 1.0,
+            "maks": 71.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.1,
+          "rmse_tanpa_filter": 0.1000066924002409,
+          "ma_terbaik": {
+            "jendela": 9,
+            "rmse": 0.040348256822468856,
+            "f_3db_hz": 0.001596360220967742
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.002,
+            "rmse": 0.03876841198207121,
+            "f_3db_hz": 0.0016118428919354839
+          },
+          "rmse_ma41": 0.06140121182904282,
+          "rmse_butterworth_0p0005": 0.053865958719763435,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 53,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 11,
+          "mote_butterworth_0p0005_lebih_buruk": 7,
+          "jendela_optimum_per_mote": {
+            "median": 21.0,
+            "q1": 9.0,
+            "q3": 31.0,
+            "min": 3.0,
+            "maks": 71.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.2,
+          "rmse_tanpa_filter": 0.2000133848004818,
+          "ma_terbaik": {
+            "jendela": 21,
+            "rmse": 0.06109898793884984,
+            "f_3db_hz": 0.0006815924112903226
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.001,
+            "rmse": 0.05837563406530967,
+            "f_3db_hz": 0.0008035184451612905
+          },
+          "rmse_ma41": 0.07091825327320793,
+          "rmse_butterworth_0p0005": 0.06369187312725513,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 27,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 1,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 31.0,
+            "q1": 21.0,
+            "q3": 51.0,
+            "min": 7.0,
+            "maks": 71.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.5,
+          "rmse_tanpa_filter": 0.5000334620012045,
+          "ma_terbaik": {
+            "jendela": 41,
+            "rmse": 0.11011436581481569,
+            "f_3db_hz": 0.000348714985483871
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.0004,
+            "rmse": 0.10288779862632642,
+            "f_3db_hz": 0.00032097520000000005
+          },
+          "rmse_ma41": 0.11011436581481569,
+          "rmse_butterworth_0p0005": 0.10328330190861364,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 50,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 0,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 51.0,
+            "q1": 31.0,
+            "q3": 71.0,
+            "min": 15.0,
+            "maks": 101.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 1.0,
+          "rmse_tanpa_filter": 1.000066924002409,
+          "ma_terbaik": {
+            "jendela": 51,
+            "rmse": 0.1826721883327173,
+            "f_3db_hz": 0.00028033318870967746
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.0003,
+            "rmse": 0.16489046673023897,
+            "f_3db_hz": 0.00024098140000000003
+          },
+          "rmse_ma41": 0.18754102571856343,
+          "rmse_butterworth_0p0005": 0.18019369478367184,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 50,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 0,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 71.0,
+            "q1": 51.0,
+            "q3": 101.0,
+            "min": 21.0,
+            "maks": 101.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 2.0,
+          "rmse_tanpa_filter": 2.000133848004818,
+          "ma_terbaik": {
+            "jendela": 71,
+            "rmse": 0.324730256844982,
+            "f_3db_hz": 0.0002016296112903226
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.0002,
+            "rmse": 0.2808368112001456,
+            "f_3db_hz": 0.0001609876
+          },
+          "rmse_ma41": 0.35389459290067915,
+          "rmse_butterworth_0p0005": 0.34375538703736436,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 49,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 0,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 101.0,
+            "q1": 71.0,
+            "q3": 101.0,
+            "min": 31.0,
+            "maks": 101.0,
+            "jumlah_mote": 53
+          }
+        }
+      ],
+      "eksponen_jendela_terhadap_sigma": {
+        "median": 0.7206189337328299,
+        "q1": 0.5932956247644896,
+        "q3": 0.8369782287078347,
+        "min": 0.4620957035219179,
+        "maks": 1.3167928322777542,
+        "jumlah_mote": 53,
+        "mote_di_atas_0p4": 53
+      }
+    },
+    "tepi_pipeline": {
+      "tabel": [
+        {
+          "sigma_c": 0.01,
+          "rmse_tanpa_filter": 0.010000669240024086,
+          "ma_terbaik": {
+            "jendela": 1,
+            "rmse": 0.010000669240024086,
+            "f_3db_hz": null
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.01,
+            "rmse": 0.008998690693746024,
+            "f_3db_hz": 0.008912567364516129
+          },
+          "rmse_ma41": 0.05692703743738651,
+          "rmse_butterworth_0p0005": 0.04928829039931902,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 44,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 51,
+          "mote_butterworth_0p0005_lebih_buruk": 49,
+          "jendela_optimum_per_mote": {
+            "median": 3.0,
+            "q1": 1.0,
+            "q3": 5.0,
+            "min": 1.0,
+            "maks": 9.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.02,
+          "rmse_tanpa_filter": 0.020001338480048172,
+          "ma_terbaik": {
+            "jendela": 3,
+            "rmse": 0.014577617134663082,
+            "f_3db_hz": 0.005008998946774194
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.005,
+            "rmse": 0.014107268412672938,
+            "f_3db_hz": 0.004124551367741936
+          },
+          "rmse_ma41": 0.05710122875104415,
+          "rmse_butterworth_0p0005": 0.049517763640792745,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 43,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 40,
+          "mote_butterworth_0p0005_lebih_buruk": 35,
+          "jendela_optimum_per_mote": {
+            "median": 5.0,
+            "q1": 3.0,
+            "q3": 9.0,
+            "min": 1.0,
+            "maks": 21.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.05,
+          "rmse_tanpa_filter": 0.05000334620012045,
+          "ma_terbaik": {
+            "jendela": 7,
+            "rmse": 0.02592718742535582,
+            "f_3db_hz": 0.0020595501274193553
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.003,
+            "rmse": 0.025100318920143333,
+            "f_3db_hz": 0.002431779341935484
+          },
+          "rmse_ma41": 0.058189601298638156,
+          "rmse_butterworth_0p0005": 0.05096019547132808,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 24,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 24,
+          "mote_butterworth_0p0005_lebih_buruk": 22,
+          "jendela_optimum_per_mote": {
+            "median": 9.0,
+            "q1": 5.0,
+            "q3": 15.0,
+            "min": 1.0,
+            "maks": 71.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.1,
+          "rmse_tanpa_filter": 0.1000066924002409,
+          "ma_terbaik": {
+            "jendela": 9,
+            "rmse": 0.040348256822468856,
+            "f_3db_hz": 0.001596360220967742
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.002,
+            "rmse": 0.039384364721987926,
+            "f_3db_hz": 0.0016118428919354839
+          },
+          "rmse_ma41": 0.06140121182904282,
+          "rmse_butterworth_0p0005": 0.05509154919836042,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 49,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 11,
+          "mote_butterworth_0p0005_lebih_buruk": 7,
+          "jendela_optimum_per_mote": {
+            "median": 21.0,
+            "q1": 9.0,
+            "q3": 31.0,
+            "min": 3.0,
+            "maks": 71.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.2,
+          "rmse_tanpa_filter": 0.2000133848004818,
+          "ma_terbaik": {
+            "jendela": 21,
+            "rmse": 0.06109898793884984,
+            "f_3db_hz": 0.0006815924112903226
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.001,
+            "rmse": 0.06070938893896011,
+            "f_3db_hz": 0.0008035184451612905
+          },
+          "rmse_ma41": 0.07091825327320793,
+          "rmse_butterworth_0p0005": 0.06686745160934472,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 21,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 1,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 31.0,
+            "q1": 21.0,
+            "q3": 51.0,
+            "min": 7.0,
+            "maks": 71.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 0.5,
+          "rmse_tanpa_filter": 0.5000334620012045,
+          "ma_terbaik": {
+            "jendela": 41,
+            "rmse": 0.11011436581481569,
+            "f_3db_hz": 0.000348714985483871
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.0005,
+            "rmse": 0.11320780423837531,
+            "f_3db_hz": 0.0004016141112903226
+          },
+          "rmse_ma41": 0.11011436581481569,
+          "rmse_butterworth_0p0005": 0.11320780423837531,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 13,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 0,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 51.0,
+            "q1": 31.0,
+            "q3": 71.0,
+            "min": 15.0,
+            "maks": 101.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 1.0,
+          "rmse_tanpa_filter": 1.000066924002409,
+          "ma_terbaik": {
+            "jendela": 51,
+            "rmse": 0.1826721883327173,
+            "f_3db_hz": 0.00028033318870967746
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.0004,
+            "rmse": 0.19590875100948485,
+            "f_3db_hz": 0.00032097520000000005
+          },
+          "rmse_ma41": 0.18754102571856343,
+          "rmse_butterworth_0p0005": 0.2017350763566034,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 4,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 0,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 71.0,
+            "q1": 51.0,
+            "q3": 101.0,
+            "min": 21.0,
+            "maks": 101.0,
+            "jumlah_mote": 53
+          }
+        },
+        {
+          "sigma_c": 2.0,
+          "rmse_tanpa_filter": 2.000133848004818,
+          "ma_terbaik": {
+            "jendela": 71,
+            "rmse": 0.324730256844982,
+            "f_3db_hz": 0.0002016296112903226
+          },
+          "butterworth_terbaik": {
+            "cutoff_hz": 0.0003,
+            "rmse": 0.3614269859261575,
+            "f_3db_hz": 0.00024098140000000003
+          },
+          "rmse_ma41": 0.35389459290067915,
+          "rmse_butterworth_0p0005": 0.3883075124551603,
+          "mote_butterworth_terbaik_di_bawah_ma_terbaik": 4,
+          "mote_ma41_lebih_buruk_dari_tanpa_filter": 0,
+          "mote_butterworth_0p0005_lebih_buruk": 0,
+          "jendela_optimum_per_mote": {
+            "median": 101.0,
+            "q1": 71.0,
+            "q3": 101.0,
+            "min": 31.0,
+            "maks": 101.0,
+            "jumlah_mote": 53
+          }
+        }
+      ],
+      "eksponen_jendela_terhadap_sigma": {
+        "median": 0.7206189337328299,
+        "q1": 0.5932956247644896,
+        "q3": 0.8369782287078347,
+        "min": 0.4620957035219179,
+        "maks": 1.3167928322777542,
+        "jumlah_mote": 53,
+        "mote_di_atas_0p4": 53
+      }
+    }
+  },
+  "kebijakan_tepi": {
+    "sigma_c": 0.5,
+    "jumlah_mote": 50,
+    "tabel": [
+      {
+        "filter": "MA",
+        "tepi": "replicate",
+        "panjang_pad": null,
+        "parameter": 41,
+        "rmse_seluruh": 0.10923217457386922,
+        "rmse_tengah": 0.10204202689920924,
+        "rmse_ujung": 0.13181153183416047
+      },
+      {
+        "filter": "MA",
+        "tepi": "even",
+        "panjang_pad": null,
+        "parameter": 41,
+        "rmse_seluruh": 0.10409219119690129,
+        "rmse_tengah": 0.10204202689920924,
+        "rmse_ujung": 0.10653923539559855
+      },
+      {
+        "filter": "MA",
+        "tepi": "odd",
+        "panjang_pad": null,
+        "parameter": 31,
+        "rmse_seluruh": 0.1224360704409396,
+        "rmse_tengah": 0.10504617034445177,
+        "rmse_ujung": 0.17633985542442743
+      },
+      {
+        "filter": "Butterworth",
+        "tepi": "replicate",
+        "panjang_pad": 9,
+        "parameter": 0.0004,
+        "rmse_seluruh": 0.10230168983414606,
+        "rmse_tengah": 0.09722861949804697,
+        "rmse_ujung": 0.11678421868333165
+      },
+      {
+        "filter": "Butterworth",
+        "tepi": "even",
+        "panjang_pad": 9,
+        "parameter": 0.0004,
+        "rmse_seluruh": 0.09990883962667581,
+        "rmse_tengah": 0.09723503412044461,
+        "rmse_ujung": 0.10493839140205856
+      },
+      {
+        "filter": "Butterworth",
+        "tepi": "odd",
+        "panjang_pad": 9,
+        "parameter": 0.0005,
+        "rmse_seluruh": 0.11134428753977627,
+        "rmse_tengah": 0.09829559870368837,
+        "rmse_ujung": 0.15163911612971875
+      },
+      {
+        "filter": "Butterworth",
+        "tepi": "replicate",
+        "panjang_pad": 200,
+        "parameter": 0.0005,
+        "rmse_seluruh": 0.10445706323861063,
+        "rmse_tengah": 0.09829500946974315,
+        "rmse_ujung": 0.12413555076726007
+      },
+      {
+        "filter": "Butterworth",
+        "tepi": "even",
+        "panjang_pad": 200,
+        "parameter": 0.0004,
+        "rmse_seluruh": 0.09907446978393379,
+        "rmse_tengah": 0.09723310323454036,
+        "rmse_ujung": 0.10053734550298757
+      },
+      {
+        "filter": "Butterworth",
+        "tepi": "odd",
+        "panjang_pad": 200,
+        "parameter": 0.0005,
+        "rmse_seluruh": 0.11762341755901087,
+        "rmse_tengah": 0.0982940221533005,
+        "rmse_ujung": 0.17515966089732715
+      }
+    ],
+    "perbandingan_per_mote": [
+      {
+        "tepi_ma": "replicate",
+        "tepi_butterworth": "odd",
+        "panjang_pad": 9,
+        "mote_butterworth_lebih_rendah": 13,
+        "selisih_rmse_rata2_ma_dikurangi_butterworth": -0.002112112965907081
+      },
+      {
+        "tepi_ma": "replicate",
+        "tepi_butterworth": "replicate",
+        "panjang_pad": 9,
+        "mote_butterworth_lebih_rendah": 47,
+        "selisih_rmse_rata2_ma_dikurangi_butterworth": 0.006930484739723173
+      },
+      {
+        "tepi_ma": "even",
+        "tepi_butterworth": "even",
+        "panjang_pad": 9,
+        "mote_butterworth_lebih_rendah": 46,
+        "selisih_rmse_rata2_ma_dikurangi_butterworth": 0.004183351570225451
+      },
+      {
+        "tepi_ma": "odd",
+        "tepi_butterworth": "odd",
+        "panjang_pad": 9,
+        "mote_butterworth_lebih_rendah": 47,
+        "selisih_rmse_rata2_ma_dikurangi_butterworth": 0.011091782901163296
+      },
+      {
+        "tepi_ma": "replicate",
+        "tepi_butterworth": "replicate",
+        "panjang_pad": 200,
+        "mote_butterworth_lebih_rendah": 35,
+        "selisih_rmse_rata2_ma_dikurangi_butterworth": 0.004775111335258592
+      },
+      {
+        "tepi_ma": "even",
+        "tepi_butterworth": "even",
+        "panjang_pad": 200,
+        "mote_butterworth_lebih_rendah": 47,
+        "selisih_rmse_rata2_ma_dikurangi_butterworth": 0.005017721412967493
+      },
+      {
+        "tepi_ma": "odd",
+        "tepi_butterworth": "odd",
+        "panjang_pad": 200,
+        "mote_butterworth_lebih_rendah": 44,
+        "selisih_rmse_rata2_ma_dikurangi_butterworth": 0.004812652881928714
+      }
+    ]
+  }
+}
