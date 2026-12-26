@@ -95,7 +95,7 @@ RMSE adalah akar rata-rata kuadrat error dari referensi. SNR dalam dB memakai da
 
 ## Uji parameter dan cara membaca hasilnya
 
-Grid di `config.json` menguji Moving Average dengan jendela 3, 5, 7, dan 9 sampel; Butterworth dengan cutoff 0,001; 0,002; 0,003; 0,005; dan 0,01 Hz pada orde 2 dan 4. Nilai ini adalah rentang uji sensitivitas, bukan parameter yang sebelumnya telah terbukti paling cocok. Cutoff 0,003 Hz setara skala periode sekitar 333 detik; hasil eksperimen membantu mengukur dampaknya pada data yang tersedia.
+Grid di `config.json` menguji Moving Average dengan jendela 3, 5, 7, 9, 15, 21, 31, 41, 51, 71, dan 101 sampel; Butterworth dengan cutoff 0,0001; 0,0002; 0,0003; 0,0004; 0,0005; 0,0007; 0,001; 0,002; 0,003; 0,005; dan 0,01 Hz pada orde 2 dan 4. Hasil yang tersimpan di `results_54/` masih memakai grid lama (jendela 3–9 sampel, cutoff 0,001–0,01 Hz) sampai simulasi dijalankan ulang. Nilai ini adalah rentang uji sensitivitas, bukan parameter yang sebelumnya telah terbukti paling cocok. Cutoff 0,003 Hz setara skala periode sekitar 333 detik; hasil eksperimen membantu mengukur dampaknya pada data yang tersedia.
 
 Selain RMSE dan SNR, laporan mencatat RMSE perubahan suhu antar-sampel, gain perubahan, dan korelasi perubahan. Gain 100% berarti perubahan referensi muncul dengan amplitudo yang sama pada keluaran; nilai lebih rendah berarti teredam, dan nilai lebih tinggi berarti diperkuat. Korelasi menunjukkan apakah polanya searah. Baca ketiganya bersama-sama. Simpangan baku pada `parameter_sweep_summary.csv` adalah variasi antar 30 nilai rata-rata lintas sensor, sehingga menunjukkan konsistensi hasil agregat terhadap realisasi noise.
 

@@ -23,8 +23,8 @@
   "parameter_sweep": {
     "enabled": true,
     "monte_carlo_repetitions": 30,
-    "moving_average_windows_samples": [3, 5, 7, 9],
-    "butterworth_cutoffs_hz": [0.001, 0.002, 0.003, 0.005, 0.01],
+    "moving_average_windows_samples": [3, 5, 7, 9, 15, 21, 31, 41, 51, 71, 101],
+    "butterworth_cutoffs_hz": [0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0007, 0.001, 0.002, 0.003, 0.005, 0.01],
     "butterworth_orders": [2, 4],
     "random_seed_derivation": "NumPy SeedSequence([base_seed, mote_id, trial_index])"
   },
